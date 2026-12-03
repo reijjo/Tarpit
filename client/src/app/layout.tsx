@@ -1,12 +1,13 @@
 import "../styles/common.css";
+import "../styles/globals.css";
 import "../styles/variables.css";
-import "./globals.css";
 
 import type { Metadata } from "next";
 import { Outfit } from "next/font/google";
 import localFont from "next/font/local";
 
 import Footer from "@/components/layout/footer/Footer";
+import MobileBrand from "@/components/layout/navbar/MobileBrand";
 import Navbar from "@/components/layout/navbar/Navbar";
 
 const outfit = Outfit({
@@ -34,6 +35,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" className={`${outfit.variable}  ${paperMono.variable}`}>
       <body>
+        <MobileBrand />
         <Navbar />
         {children}
         <Footer />

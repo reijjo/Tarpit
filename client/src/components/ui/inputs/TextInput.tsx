@@ -4,6 +4,7 @@ import { type ComponentProps, useId } from "react";
 
 type TextInputProps = {
   label?: string;
+  isOptional?: boolean;
   type?: string;
   inputSize?: "sm" | "md" | "lg";
   inputError?: string[];
@@ -11,6 +12,7 @@ type TextInputProps = {
 
 export default function TextInput({
   label,
+  isOptional = true,
   type = "text",
   inputSize = "md",
   id,
@@ -23,7 +25,12 @@ export default function TextInput({
 
   return (
     <div className={`${styles.text_input_wrapper} `}>
-      {label && <label htmlFor={inputid}>{label}</label>}
+      {label && (
+        <label htmlFor={inputid}>
+          <span>{label}</span>{" "}
+          {!isOptional && <span className={styles.required}>required</span>}
+        </label>
+      )}
       <input
         className={`${styles.text_input} ${styles[inputSize]} ${isInvalid ? styles.invalid_input : ""}`}
         {...rest}

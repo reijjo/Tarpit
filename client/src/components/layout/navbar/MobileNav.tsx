@@ -3,7 +3,6 @@ import styles from "./MobileNav.module.css";
 
 import { useEffect, useRef, useState } from "react";
 
-import Image from "next/image";
 import Link from "next/link";
 
 import { Key, LogOut, Menu, UserRound, X } from "lucide-react";
@@ -27,6 +26,11 @@ export default function MobileNav({ user }: MobileNavProps) {
   const closeMenu = () => {
     setMenuOpen(false);
   };
+
+  useEffect(() => {
+    document.body.classList.toggle("mobile-menu-open", menuOpen);
+    return () => document.body.classList.remove("mobile-menu-open");
+  }, [menuOpen]);
 
   useEffect(() => {
     if (!menuOpen) return;
@@ -60,10 +64,6 @@ export default function MobileNav({ user }: MobileNavProps) {
       className={styles.mobile_nav}
       aria-label="Mobile navigation"
     >
-      <Link href="/" className={styles.nav_logo} onClick={closeMenu}>
-        <Image src="/logo.svg" alt="" width={24} height={24} />
-        <p>TÄRPIT</p>
-      </Link>
       <button
         type="button"
         ref={menuButtonRef}
@@ -118,7 +118,7 @@ export default function MobileNav({ user }: MobileNavProps) {
             )}
           </div>
         </div>
-        <p className={styles.mobile_menu_copy}>&copy; 2026 Reijjo</p>
+        <p className={styles.mobile_menu_copy}>&copy; 2026 Tärpit</p>
       </div>
     </nav>
   );

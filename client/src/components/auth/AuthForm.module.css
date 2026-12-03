@@ -85,6 +85,7 @@
 
   & button {
     margin-top: 1rem;
+    width: 100%;
 
     @media (width <= 680px) {
       margin-top: 0.5rem;

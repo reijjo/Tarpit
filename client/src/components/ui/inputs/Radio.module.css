@@ -1,0 +1,24 @@
+.radio input[type="radio"] {
+  appearance: none;
+}
+
+.radio {
+  width: 100%;
+  border: 1px solid var(--card-b);
+  border-top-color: var(--card-bt);
+  padding: 0.5rem 2rem;
+  text-align: center;
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  color: var(--text-light-xs);
+
+  &:has(input:checked) {
+    border-color: var(--primary-base);
+    border-top-color: var(--primary-light);
+    color: var(--text-light);
+  }
+
+  &:hover {
+    border-color: var(--card-bt);
+  }
+}

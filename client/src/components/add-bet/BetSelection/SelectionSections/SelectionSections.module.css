@@ -1,0 +1,8 @@
+.default {
+  display: flex;
+  gap: 1rem;
+
+  @media (width <= 580px) {
+    flex-direction: column;
+  }
+}

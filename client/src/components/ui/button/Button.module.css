@@ -4,7 +4,7 @@
   font-family: inherit;
   font-size: 1rem;
   font-weight: 600;
-  border-radius: var(--radius-rounded);
+  border-radius: var(--radius-md);
   display: grid;
   place-items: center;
   text-transform: capitalize;

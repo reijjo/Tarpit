@@ -1,0 +1,26 @@
+.bet_selections {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.confirmed {
+  display: flex;
+  gap: 1rem;
+  justify-content: space-between;
+  align-items: center;
+  font-size: var(--text-sm);
+}
+
+.input_error_wrapper {
+  display: flex;
+  flex-direction: column;
+
+  padding: 0.25rem 0.25rem 0.25rem 1.5rem;
+  text-wrap: balance;
+}
+
+.input_error {
+  font-size: 0.925em;
+  color: var(--error-xlight);
+}

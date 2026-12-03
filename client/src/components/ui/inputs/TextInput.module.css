@@ -7,13 +7,23 @@
   & label {
     padding-left: 0.5rem;
     text-transform: capitalize;
-    font-size: 1rem;
+    font-size: 0.9rem;
+    display: flex;
+    justify-content: space-between;
   }
+}
+
+.required {
+  font-size: 0.85em;
+  color: var(--text-light-xs);
+  text-transform: lowercase;
+  align-self: flex-end;
+  padding-right: 0.25rem;
 }
 
 .text_input {
   border: 2px solid var(--primary-xdark);
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-md);
   font-family: inherit;
   font-size: 0.95rem;
 
@@ -29,6 +39,16 @@
   &:focus {
     outline: none;
     border: 2px solid var(--primary-xlight);
+  }
+}
+
+.text_input[type="number"] {
+  appearance: textfield;
+
+  &::-webkit-outer-spin-button,
+  &::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
   }
 }
 

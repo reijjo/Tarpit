@@ -1,0 +1,77 @@
+.add_form {
+  border: 1px solid var(--card-b);
+  border-top-color: var(--card-bt);
+
+  border-radius: var(--radius-lg);
+  padding: 2rem;
+  background: linear-gradient(
+    to bottom right,
+    var(--primary-xxdark),
+    var(--primary-xdark)
+  );
+
+  @media (width <= 580px) {
+    padding: 1rem;
+  }
+
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  width: min(100%, 580px);
+}
+
+.add_headers {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+
+  & h2 {
+    text-transform: capitalize;
+  }
+
+  & p {
+    font-size: var(--text-sm);
+    color: var(--text-light-xs);
+  }
+}
+
+.match_fields,
+.odds_league_fields,
+.type_date_fields {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.5rem;
+
+  @media (width <= 580px) {
+    grid-template-columns: 1fr;
+  }
+}
+
+.homemade_legend {
+  display: flex;
+  gap: 0.5rem;
+  align-items: flex-end;
+  flex-grow: 1;
+  justify-content: center;
+}
+
+.btn_group {
+  display: flex;
+  gap: 1rem;
+
+  & button {
+    width: 100%;
+    display: flex;
+    gap: 0.5rem;
+    align-items: center;
+    justify-content: center;
+
+    & svg {
+      transform: translateY(1px);
+    }
+  }
+
+  @media (width <= 580px) {
+    flex-direction: column;
+  }
+}
