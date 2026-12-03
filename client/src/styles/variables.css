@@ -6,11 +6,19 @@
   --text-base: 1.125rem;
   --text-lg: 1.25rem;
   --text-light: var(--secondary-base);
-  --text-light-muted: rgb(from var(--secondary-base) r g b / 0.75);
+  --text-light-xs: rgb(from var(--secondary-base) r g b / 0.75);
+  --text-light-s: rgb(from var(--secondary-base) r g b / 0.825);
   --text-dark: #04060c;
   --text-dark-muted: rgb(from #04060c r g b / 0.85);
 
   /* BORDER */
+  /* Colors */
+  --muted-base: rgb(from var(--primary-base) r g b / 0.25);
+  --card-b: rgb(from var(--primary-base) r g b / 0.1);
+  --card-bt: rgb(from var(--primary-xlight) r g b / 0.2);
+  --card-b-muted: rgb(from var(--primary-base) r g b / 0.05);
+  --card-bt-muted: rgb(from var(--primary-xlight) r g b / 0.1);
+  /* Radius */
   --radius-xs: 2px;
   --radius-sm: 4px;
   --radius-md: 8px;

@@ -3,7 +3,7 @@
   display: flex;
   justify-content: space-between;
   font-size: var(--text-sm);
-  color: var(--text-light-muted);
+  color: var(--text-light-xs);
   padding-block: 1rem;
   text-transform: capitalize;
 }

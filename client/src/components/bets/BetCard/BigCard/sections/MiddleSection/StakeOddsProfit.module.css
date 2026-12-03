@@ -14,6 +14,6 @@
 }
 
 .stake_label {
-  color: var(--text-light-muted);
+  color: var(--text-light-xs);
   font-size: var(--text-sm);
 }

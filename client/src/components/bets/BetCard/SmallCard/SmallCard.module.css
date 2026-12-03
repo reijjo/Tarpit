@@ -9,9 +9,9 @@
 
   &:hover {
     box-shadow:
-      0 0 8px rgb(from var(--status-color) r g b / 0.28),
-      0 0 16px rgb(from var(--status-color) r g b / 0.25),
-      0 0 32px rgb(from var(--status-color) r g b / 0.2);
+      0 0 8px rgb(from var(--status-color) r g b / 0.2),
+      0 0 16px rgb(from var(--status-color) r g b / 0.15),
+      0 0 32px rgb(from var(--status-color) r g b / 0.1);
   }
 }
 
@@ -49,7 +49,7 @@
 
 .parsed_bet {
   font-size: 1em;
-  color: var(--text-light-muted);
+  color: var(--text-light-xs);
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -75,11 +75,12 @@
   --status-btn-color: var(--info-xlight);
   --status-btn-bg: var(--info-xdark);
   --status-glow:
-    0 0 4px rgb(from var(--status-color) r g b / 0.18),
-    0 0 8px rgb(from var(--status-color) r g b / 0.15),
-    0 0 16px rgb(from var(--status-color) r g b / 0.1);
+    0 0 4px rgb(from var(--status-color) r g b / 0.15),
+    0 0 8px rgb(from var(--status-color) r g b / 0.1),
+    0 0 16px rgb(from var(--status-color) r g b / 0.05);
 
-  border-color: var(--status-color);
+  border-color: rgb(from var(--status-color) r g b / 0.25);
+  border-top-color: rgb(from var(--status-color) r g b / 0.5);
   background: linear-gradient(to bottom right, var(--status-bg), transparent);
 }
 
@@ -89,11 +90,12 @@
   --status-btn-color: var(--success-xlight);
   --status-btn-bg: var(--success-dark);
   --status-glow:
-    0 0 4px rgb(from var(--status-color) r g b / 0.18),
-    0 0 8px rgb(from var(--status-color) r g b / 0.15),
-    0 0 16px rgb(from var(--status-color) r g b / 0.1);
+    0 0 4px rgb(from var(--status-color) r g b / 0.15),
+    0 0 8px rgb(from var(--status-color) r g b / 0.1),
+    0 0 16px rgb(from var(--status-color) r g b / 0.05);
 
-  border-color: var(--status-color);
+  border-color: rgb(from var(--status-color) r g b / 0.25);
+  border-top-color: rgb(from var(--status-color) r g b / 0.5);
   background: linear-gradient(to bottom right, var(--status-bg), transparent);
 }
 
@@ -103,11 +105,12 @@
   --status-btn-color: var(--error-xlight);
   --status-btn-bg: var(--error-dark);
   --status-glow:
-    0 0 4px rgb(from var(--status-color) r g b / 0.18),
-    0 0 8px rgb(from var(--status-color) r g b / 0.15),
-    0 0 16px rgb(from var(--status-color) r g b / 0.1);
+    0 0 4px rgb(from var(--status-color) r g b / 0.15),
+    0 0 8px rgb(from var(--status-color) r g b / 0.1),
+    0 0 16px rgb(from var(--status-color) r g b / 0.05);
 
-  border-color: var(--status-color);
+  border-color: rgb(from var(--status-color) r g b / 0.25);
+  border-top-color: rgb(from var(--status-color) r g b / 0.5);
   background: linear-gradient(to bottom right, var(--status-bg), transparent);
 }
 
@@ -117,10 +120,11 @@
   --status-btn-color: var(--warning-xlight);
   --status-btn-bg: var(--warning-base);
   --status-glow:
-    0 0 4px rgb(from var(--status-color) r g b / 0.18),
-    0 0 8px rgb(from var(--status-color) r g b / 0.15),
-    0 0 16px rgb(from var(--status-color) r g b / 0.1);
+    0 0 4px rgb(from var(--status-color) r g b / 0.15),
+    0 0 8px rgb(from var(--status-color) r g b / 0.1),
+    0 0 16px rgb(from var(--status-color) r g b / 0.05);
 
-  border-color: var(--status-color);
+  border-color: rgb(from var(--status-color) r g b / 0.25);
+  border-top-color: rgb(from var(--status-color) r g b / 0.5);
   background: linear-gradient(to bottom right, var(--status-bg), transparent);
 }

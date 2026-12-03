@@ -47,3 +47,29 @@ export const formatBetDate = (legs: BetLeg[]): string => {
 
   return latestDate.split("-").reverse().join("/");
 };
+
+export const parseSelection = (
+  type: BetType,
+  selected: string,
+  home: string,
+  away: string,
+): string => {
+  if (!selected) return "";
+
+  const homeTeam = home.trim() || "Home";
+  const awayTeam = away.trim() || "Away";
+
+  switch (type) {
+    case "moneyline":
+      if (selected === "home") return `${homeTeam} ML`;
+      if (selected === "away") return `${awayTeam} ML`;
+      return selected;
+    case "three_way":
+      if (selected === "home") return homeTeam;
+      if (selected === "away") return awayTeam;
+      if (selected === "draw") return `${homeTeam}/${awayTeam} Draw`;
+      return selected;
+    default:
+      return selected;
+  }
+};

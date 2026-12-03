@@ -18,17 +18,24 @@ export const betLegSchema = z
       .string()
       .trim()
       .min(2, "Min 2 characters")
-      .max(30, "Max 30 characters"),
+      .max(30, "Max 30 characters")
+      .or(z.literal(""))
+      .optional(),
     homeTeam: z
       .string()
       .trim()
       .min(2, "Min 2 characters")
-      .max(30, "Max 30 characters"),
+      .max(30, "Max 30 characters")
+      .optional()
+      .or(z.literal(""))
+      .optional(),
     awayTeam: z
       .string()
       .trim()
       .min(2, "Min 2 characters")
-      .max(30, "Max 30 characters"),
+      .max(30, "Max 30 characters")
+      .or(z.literal(""))
+      .optional(),
     eventDate: z.iso.date(),
     livebet: z.boolean(),
     odds: z.number().positive("No negative numbers"),

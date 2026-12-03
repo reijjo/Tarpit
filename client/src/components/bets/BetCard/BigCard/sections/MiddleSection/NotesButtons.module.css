@@ -12,7 +12,7 @@
 
   & p {
     &:first-child {
-      color: var(--text-light-muted);
+      color: var(--text-light-xs);
     }
     font-size: var(--text-sm);
   }

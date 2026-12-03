@@ -23,7 +23,7 @@
   align-items: center;
   gap: 0.5rem;
   font-size: var(--text-sm);
-  color: var(--text-light-muted);
+  color: var(--text-light-xs);
 }
 .pick_info span + span::before {
   content: "·";

@@ -1,0 +1,64 @@
+.cb {
+  display: flex;
+  gap: 0.75rem;
+  padding: 0.5rem;
+  width: 90%;
+  height: 100%;
+  justify-content: space-around;
+  align-items: center;
+
+  & input {
+    transform: scale(1.25);
+  }
+}
+
+/* .cb svg path {
+  stroke: red;
+  stroke-width: 2.5;
+  fill: none;
+  stroke-dasharray: 24;
+  stroke-dashoffset: 24;
+  transition: stroke-dashoffset 0.3s 0.1s;
+}
+
+.label:has(:checked) .cb svg path {
+  stroke-dashoffset: 0;
+} */
+
+.card {
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  user-select: none;
+  align-self: flex-end;
+  padding: 0;
+}
+
+.card input[type="checkbox"] {
+  position: absolute;
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
+
+.card span {
+  padding: 0.5rem 1rem;
+  border-radius: 999px;
+  color: var(--text-light-xs);
+  border: 1px solid gray;
+  transition: all 0.2s ease;
+  background: rgb(from gray r g b / 0.75);
+}
+
+.card:has(input:checked) span {
+  color: var(--text-light);
+  border-color: var(--primary-base);
+  box-shadow: var(--shadow-s);
+  transform: translateY(-1px);
+  background-color: transparent;
+}
+
+.card:has(input:focus-visible) span {
+  outline: 3px solid #3b82f6;
+  outline-offset: 2px;
+}
