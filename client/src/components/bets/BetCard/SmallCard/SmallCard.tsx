@@ -45,9 +45,9 @@ export default function SmallCard({
         <button type="button" className={styles.open_button} onClick={onOpen}>
           <h2 className="font-nums">{stake}u</h2>
           <p className={styles.parsed_bet}>{parseBet(legs)}</p>
-          <h2 className={`${styles.odds} font-nums`}>
-            {Number(odds).toFixed(2)}
-          </h2>
+          <h3 className={`${styles.odds} font-nums`}>
+            @ {Number(odds).toFixed(2)}
+          </h3>
         </button>
         <StatusDropdown
           value={status}

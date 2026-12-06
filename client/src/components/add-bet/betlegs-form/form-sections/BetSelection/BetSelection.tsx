@@ -34,15 +34,25 @@ export default function BetSelection({
         {type === "bet_builder" ? "Selections" : "Selection"}
       </h3>
       {type === "moneyline" && (
-        <Moneyline home={home} away={away} onSelect={setSelected} />
+        <Moneyline
+          home={home}
+          away={away}
+          selected={selected}
+          onSelect={setSelected}
+        />
       )}
       {type === "three_way" && (
-        <ThreeWay home={home} away={away} onSelect={setSelected} />
+        <ThreeWay
+          home={home}
+          away={away}
+          selected={selected}
+          onSelect={setSelected}
+        />
       )}
       <div className={styles.confirmed}>
         <p>{selection ? `Selected: ${selection}` : "No selection yet."}</p>
         {selection && (
-          <div className={styles.homemade_legend}>
+          <div>
             <Checkbox
               name="livebet"
               label="livebet"

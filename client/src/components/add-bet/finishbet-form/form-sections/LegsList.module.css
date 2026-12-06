@@ -1,0 +1,31 @@
+.legs_summary {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.legs_header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+}
+
+.legs_list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  font-size: var(--text-sm);
+  list-style: none;
+}
+
+.leg_item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+  border: 1px solid var(--card-b);
+  border-radius: var(--radius-sm);
+  padding: 0.5rem 1rem;
+  background: var(--primary-xdark);
+}

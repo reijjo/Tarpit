@@ -45,6 +45,11 @@ export type BetOptions = {
   tippers: BetOption[];
 };
 
+export type AddBetTeams = {
+  homeTeam: string;
+  awayTeam: string;
+};
+
 // -----------
 // Union types
 // -----------

@@ -1,0 +1,45 @@
+.added_legs {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.legs_ul {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  font-size: var(--text-sm);
+  list-style: none;
+}
+
+.leg_item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border: 1px solid var(--card-b);
+  border-radius: var(--radius-sm);
+  padding: 0.5rem 1rem;
+  background: var(--primary-xdark);
+
+  & button {
+    border: none;
+    background-color: inherit;
+    display: grid;
+    place-items: center;
+    color: inherit;
+    cursor: pointer;
+
+    &:hover {
+      color: var(--primary-base);
+
+      &:last-child {
+        color: var(--error-base);
+      }
+    }
+  }
+}
+
+.icon_wrapper {
+  display: flex;
+  gap: 1rem;
+}

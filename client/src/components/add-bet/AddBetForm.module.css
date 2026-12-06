@@ -18,6 +18,12 @@
   flex-direction: column;
   gap: 1.5rem;
   width: min(100%, 580px);
+
+  & hr {
+    border: none;
+    border-top: 1px solid var(--muted-base);
+    margin: -0.5rem 0;
+  }
 }
 
 .add_headers {
@@ -33,26 +39,6 @@
     font-size: var(--text-sm);
     color: var(--text-light-xs);
   }
-}
-
-.match_fields,
-.odds_league_fields,
-.type_date_fields {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 1.5rem;
-
-  @media (width <= 580px) {
-    grid-template-columns: 1fr;
-  }
-}
-
-.homemade_legend {
-  display: flex;
-  gap: 0.5rem;
-  align-items: flex-end;
-  flex-grow: 1;
-  justify-content: center;
 }
 
 .btn_group {

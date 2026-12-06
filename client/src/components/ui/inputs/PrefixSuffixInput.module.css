@@ -1,0 +1,146 @@
+.text_input_wrapper {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  width: 100%;
+
+  & label {
+    padding-left: 0.5rem;
+    text-transform: capitalize;
+    font-size: 0.9rem;
+    display: flex;
+    justify-content: space-between;
+  }
+}
+
+.required {
+  font-size: 0.85em;
+  color: var(--text-light-xs);
+  text-transform: lowercase;
+  align-self: flex-end;
+  padding-right: 0.25rem;
+}
+
+.input_container {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  background-color: Field;
+  color: FieldText;
+  border: 2px solid var(--primary-xdark);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+
+  &:hover {
+    border-color: var(--primary-base);
+  }
+
+  &:focus-within {
+    border-color: var(--primary-xlight);
+  }
+}
+
+.invalid_input {
+  border-color: var(--error-light);
+}
+
+.input_field {
+  flex: 1;
+  min-width: 0;
+  border: none;
+  outline: none;
+  background: transparent;
+  color: inherit;
+  font-family: inherit;
+  font-size: 0.95rem;
+
+  &::placeholder {
+    font-size: 0.95em;
+    opacity: 0.9;
+  }
+}
+
+.input_field[type="number"] {
+  appearance: textfield;
+
+  &::-webkit-outer-spin-button,
+  &::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+  }
+}
+
+.addon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  align-self: stretch;
+  flex-shrink: 0;
+  background-color: rgb(from var(--primary-xdark) r g b / 0.08);
+  color: rgb(from FieldText r g b / 0.8);
+  font-size: 0.95rem;
+  user-select: none;
+}
+
+.prefix {
+  border-right: 1px solid rgb(from var(--primary-xdark) r g b / 0.2);
+}
+
+.suffix {
+  border-left: 1px solid rgb(from var(--primary-xdark) r g b / 0.2);
+}
+
+.sm {
+  & .input_field {
+    padding: 0.5rem 0.75rem;
+  }
+
+  & .addon {
+    padding: 0 0.65rem;
+  }
+}
+
+.md {
+  & .input_field {
+    padding: 0.75rem;
+  }
+
+  & .addon {
+    padding: 0 0.75rem;
+  }
+}
+
+.lg {
+  & .input_field {
+    padding: 0.75rem 1.5rem;
+  }
+
+  & .addon {
+    padding: 0 1rem;
+  }
+}
+
+@media (width <= 680px) {
+  .text_input_wrapper {
+    & label {
+      font-size: 0.875rem;
+    }
+  }
+
+  .input_field,
+  .addon {
+    font-size: 0.875rem;
+  }
+}
+
+.input_error_wrapper {
+  display: flex;
+  flex-direction: column;
+  padding: 0.25rem 0.25rem 0.25rem 1.5rem;
+  text-wrap: balance;
+}
+
+.input_error {
+  font-size: 0.925em;
+  color: var(--error-xlight);
+}

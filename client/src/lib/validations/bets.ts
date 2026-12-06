@@ -9,7 +9,7 @@ export const betSelectionSchema = z.object({
     .trim()
     .min(1, "Min 1 character")
     .max(100, "Max 100 characters"),
-  result: z.enum(BET_STATUSES).nullish(),
+  result: z.enum(BET_STATUSES).nullable().default("pending"),
 });
 
 export const betLegSchema = z
@@ -18,24 +18,17 @@ export const betLegSchema = z
       .string()
       .trim()
       .min(2, "Min 2 characters")
-      .max(30, "Max 30 characters")
-      .or(z.literal(""))
-      .optional(),
+      .max(30, "Max 30 characters"),
     homeTeam: z
       .string()
       .trim()
       .min(2, "Min 2 characters")
-      .max(30, "Max 30 characters")
-      .optional()
-      .or(z.literal(""))
-      .optional(),
+      .max(30, "Max 30 characters"),
     awayTeam: z
       .string()
       .trim()
       .min(2, "Min 2 characters")
-      .max(30, "Max 30 characters")
-      .or(z.literal(""))
-      .optional(),
+      .max(30, "Max 30 characters"),
     eventDate: z.iso.date(),
     livebet: z.boolean(),
     odds: z.number().positive("No negative numbers"),
@@ -43,7 +36,7 @@ export const betLegSchema = z
     selections: z.array(betSelectionSchema),
     homeResult: z.number().int().nonnegative("No negative numbers").nullish(),
     awayResult: z.number().int().nonnegative("No negative numbers").nullish(),
-    result: z.enum(BET_STATUSES).nullish(),
+    result: z.enum(BET_STATUSES).nullable().default("pending"),
   })
   .refine(
     (leg) =>
