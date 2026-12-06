@@ -1,10 +1,18 @@
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
-import { expect, test } from "bun:test";
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from "@testing-library/react";
+import { afterEach, expect, test } from "bun:test";
 
 import Hero from "./Hero";
 
-test("renders the hero heading", () => {
-  render(<Hero />);
+afterEach(cleanup);
+
+test("renders the hero heading", async () => {
+  const { container } = render(<Hero />);
 
   const heading = screen.getByRole("heading", {
     level: 1,
@@ -12,6 +20,9 @@ test("renders the hero heading", () => {
   });
 
   expect(heading).toBeTruthy();
+  await waitFor(() => {
+    expect(container.querySelectorAll('[data-loaded="true"]')).toHaveLength(2);
+  });
 });
 
 test("prioritizes crumbled paper images and reveals pile on load", async () => {
@@ -30,5 +41,6 @@ test("prioritizes crumbled paper images and reveals pile on load", async () => {
 
   await waitFor(() => {
     expect(pile?.getAttribute("data-loaded")).toBe("true");
+    expect(container.querySelectorAll('[data-loaded="true"]')).toHaveLength(2);
   });
 });

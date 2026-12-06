@@ -1,11 +1,13 @@
-import { render, screen } from "@testing-library/react";
-import { describe, expect, test } from "bun:test";
+import { cleanup, render, screen } from "@testing-library/react";
+import { afterEach, describe, expect, test } from "bun:test";
 
 import { AddBetState, initialAddBetState } from "@/lib/forms/addbet-state";
 
 import BetLegsForm from "./BetLegsForm";
 
 describe("BetLegsForm", () => {
+  afterEach(cleanup);
+
   test("sets formNoValidate on Continue button when at least one leg exists", () => {
     const stateWithLeg: AddBetState = {
       ...initialAddBetState,
