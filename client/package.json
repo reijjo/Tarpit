@@ -6,7 +6,7 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint",
+    "lint": "eslint src",
     "e2e:prepare": "bun run --env-file=.env e2e:migrate",
     "e2e:migrate": "cd ../server && sqlx migrate run --database-url \"$TEST_DATABASE_URL\"",
     "test:e2e": "bun run e2e:prepare && playwright test",

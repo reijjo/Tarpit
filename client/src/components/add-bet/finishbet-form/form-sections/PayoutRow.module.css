@@ -1,0 +1,31 @@
+.payout_row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: end;
+  gap: 1.5rem;
+
+  @media (width <= 580px) {
+    grid-template-columns: 1fr;
+  }
+}
+
+.stake_input {
+  min-width: 0;
+}
+
+.payout_box {
+  display: flex;
+  justify-content: space-between;
+  width: 100%;
+  align-items: center;
+  gap: 0.125rem;
+  border: 1px solid var(--card-b);
+  border-radius: var(--radius-sm);
+  padding: 0.5rem 1rem;
+  background: var(--primary-xdark);
+  font-size: var(--text-xs);
+}
+
+.payout_win {
+  color: var(--accent-light);
+}

@@ -1,14 +1,14 @@
+"use server";
 import * as z from "zod";
 
-import { BetType } from "@/lib//types/bets";
 import { AddBetState, initialAddBetState } from "@/lib/forms/addbet-state";
-import { betLegSchema } from "@/lib/validations/bets";
+import { BetType, FinalType } from "@/lib/types/bets";
+import { betLegSchema, betSchema } from "@/lib/validations/bets";
 
-export const addBet = async (
-  prevState: AddBetState,
-  formData: FormData,
-): Promise<AddBetState> => {
-  const values = {
+import { addNewBet } from "../services/bets";
+
+const parseLegValues = (formData: FormData) => {
+  return {
     homeTeam: String(formData.get("homeTeam") ?? "").trim() || "Home",
     awayTeam: String(formData.get("awayTeam") ?? "").trim() || "Away",
     category: String(formData.get("category") ?? "").trim() || "Uncategorized",
@@ -22,29 +22,153 @@ export const addBet = async (
       result: null,
     })),
   };
+};
 
-  console.log("FormData", Object.fromEntries(formData));
-  console.log("Parsed values", values);
+const handleLegIntent = (
+  prevState: AddBetState,
+  formData: FormData,
+  intent: "add-leg" | "continue",
+): AddBetState => {
+  const values = parseLegValues(formData);
+  const { legs } = prevState.values;
+
+  const canContinue =
+    intent === "continue" &&
+    legs.length > 0 &&
+    !String(formData.get("odds") ?? "").trim() &&
+    values.selections.length === 0;
+
+  const nextState: AddBetState = {
+    ...prevState,
+    notificationId: prevState.notificationId + 1,
+    success: true,
+    errors: {},
+    step: intent === "continue" ? 2 : 1,
+    values: {
+      ...prevState.values,
+      currentLeg: initialAddBetState.values.currentLeg,
+    },
+  };
+
+  if (canContinue) {
+    return nextState;
+  }
 
   const validated = betLegSchema.safeParse(values);
 
-  console.log("validated", validated);
-
   if (!validated.success) {
-    console.log(z.flattenError(validated.error).fieldErrors);
-
     return {
-      notificationId: prevState.notificationId + 1,
+      ...nextState,
+      step: 1,
       success: false,
       errors: z.flattenError(validated.error).fieldErrors,
       values: {
+        ...prevState.values,
         currentLeg: values,
-        legs: prevState.values.legs,
       },
     };
   }
 
-  console.log("validated.data", validated.data);
+  return {
+    ...nextState,
+    values: {
+      ...nextState.values,
+      legs: [
+        ...legs,
+        {
+          ...validated.data,
+          id: crypto.randomUUID(),
+        },
+      ],
+    },
+  };
+};
 
-  return initialAddBetState;
+const handleFinishIntent = async (
+  prevState: AddBetState,
+  formData: FormData,
+): Promise<AddBetState> => {
+  const betDetails = {
+    stake: Number(formData.get("stake") ?? 0),
+    finalOdds: Number(formData.get("finalOdds") ?? 0),
+    finalType: String(formData.get("finalType") ?? "single") as FinalType,
+    bookmaker: String(formData.get("bookmaker") ?? "").trim(),
+    tipper:
+      String(formData.get("tipper") ?? "").trim() ||
+      String(formData.get("username") ?? "").trim(),
+    notes: String(formData.get("notes") ?? "").trim(),
+    freebet: formData.has("freebet"),
+  };
+
+  const validated = betSchema.safeParse({
+    ...betDetails,
+    bookmaker: betDetails.bookmaker || undefined,
+    tipper: betDetails.tipper || undefined,
+    notes: betDetails.notes || undefined,
+    legs: prevState.values.legs,
+  });
+
+  if (!validated.success) {
+    return {
+      ...prevState,
+      step: 2,
+      notificationId: prevState.notificationId + 1,
+      success: false,
+      errors: z.flattenError(validated.error).fieldErrors,
+      values: {
+        ...prevState.values,
+        betDetails,
+      },
+    };
+  }
+
+  const res = await addNewBet(validated.data);
+
+  console.log("Add bet response:", res);
+
+  return {
+    ...initialAddBetState,
+    notificationId: prevState.notificationId + 1,
+    success: true,
+    message: "Added!",
+  };
+};
+
+export const addBet = async (
+  prevState: AddBetState,
+  formData: FormData,
+): Promise<AddBetState> => {
+  const intent = String(formData.get("intent") ?? "");
+
+  switch (intent) {
+    case "back":
+      return {
+        ...prevState,
+        step: 1,
+        errors: {},
+      };
+
+    case "finish":
+      return handleFinishIntent(prevState, formData);
+
+    case "add-leg":
+    case "continue":
+      return handleLegIntent(prevState, formData, intent);
+  }
+
+  if (intent.startsWith("remove-leg:")) {
+    const legId = intent.slice("remove-leg:".length);
+
+    return {
+      ...prevState,
+      success: true,
+      errors: {},
+      values: {
+        ...prevState.values,
+        legs: prevState.values.legs.filter((leg) => leg.id !== legId),
+      },
+    };
+  }
+
+  return prevState;
 };

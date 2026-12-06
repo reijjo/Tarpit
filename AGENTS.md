@@ -19,6 +19,8 @@ Tärpit is a sports betting tracking app. The frontend uses Next.js, React, Type
 - Keep code clear and easy to understand even if I have hangover and my brain isn't working properly.
 - Touch only what you must. Clean up your own mess.
 - Avoid generic boilerplate answers; re-check the repo and task if the answer starts sounding generic.
+- Do not run any git commands.
+- Use `bun` instead of `npm` for client commands.
 
 ## Environment files
 

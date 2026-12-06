@@ -1,0 +1,11 @@
+.match_fields,
+.odds_league_fields,
+.type_date_fields {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.5rem;
+
+  @media (width <= 580px) {
+    grid-template-columns: 1fr;
+  }
+}

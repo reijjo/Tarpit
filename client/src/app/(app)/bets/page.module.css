@@ -5,3 +5,7 @@
   padding-bottom: 4rem;
   width: min(100%, 800px);
 }
+
+.no_bets {
+  text-align: center;
+}

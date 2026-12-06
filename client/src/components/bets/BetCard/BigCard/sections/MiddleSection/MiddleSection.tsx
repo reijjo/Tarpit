@@ -26,8 +26,6 @@ export default function MiddleSection({
   categories,
   status,
 }: MiddleSectionProps) {
-  console.log("betLegs", betLegs);
-
   return (
     <div className={styles.middle_section}>
       <StakeOddsProfit stake={stake} finalOdds={finalOdds} status={status} />

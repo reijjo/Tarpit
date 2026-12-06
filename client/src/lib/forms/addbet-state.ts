@@ -1,4 +1,4 @@
-import type { BetSelection, BetType } from "../types/bets";
+import type { BetSelection, BetType, FinalType } from "../types/bets";
 
 export type AddBetLegValues = {
   homeTeam: string;
@@ -11,7 +11,18 @@ export type AddBetLegValues = {
   selections: BetSelection[];
 };
 
+export type AddBetDetailsValues = {
+  stake: number;
+  finalOdds: number;
+  finalType: FinalType;
+  bookmaker: string;
+  tipper: string;
+  notes: string;
+  freebet: boolean;
+};
+
 export type AddBetState = {
+  step: 1 | 2;
   notificationId: number;
   success: boolean;
   message?: string;
@@ -24,15 +35,25 @@ export type AddBetState = {
     odds?: string[];
     eventDate?: string[];
     selections?: string[];
+    stake?: string[];
+    finalOdds?: string[];
+    finalType?: string[];
+    bookmaker?: string[];
+    tipper?: string[];
+    notes?: string[];
+    freebet?: string[];
+    legs?: string[];
     form?: string[];
   };
   values: {
     currentLeg: AddBetLegValues;
-    legs: AddBetLegValues[];
+    legs: AddedLeg[];
+    betDetails: AddBetDetailsValues;
   };
 };
 
 export const initialAddBetState: AddBetState = {
+  step: 1,
   notificationId: 0,
   success: false,
   errors: {},
@@ -48,5 +69,18 @@ export const initialAddBetState: AddBetState = {
       selections: [],
     },
     legs: [],
+    betDetails: {
+      stake: 0,
+      finalOdds: 0,
+      finalType: "single",
+      bookmaker: "",
+      tipper: "",
+      notes: "",
+      freebet: false,
+    },
   },
+};
+
+export type AddedLeg = AddBetLegValues & {
+  id: string;
 };

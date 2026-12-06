@@ -22,7 +22,7 @@ export default async function AddBet() {
             actually tell you something.
           </p>
         </section>
-        <AddBetForm />
+        <AddBetForm username={user.username} />
       </div>
     </main>
   );

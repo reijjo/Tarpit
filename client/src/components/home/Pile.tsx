@@ -1,5 +1,8 @@
+"use client";
+
 import styles from "./Pile.module.css";
 
+import { useEffect, useRef, useState } from "react";
 import type { CSSProperties } from "react";
 
 import Image from "next/image";
@@ -54,12 +57,26 @@ for (let row = 0; row < ROWS; row++) {
 
 export default function Pile({ side }: { side: Side }) {
   const left = side === "left";
+  const [loaded, setLoaded] = useState(false);
+  const firstImgRef = useRef<HTMLImageElement | null>(null);
+
+  useEffect(() => {
+    const img = firstImgRef.current;
+    if (img?.complete && img.naturalWidth > 0) {
+      setLoaded(true);
+    }
+  }, []);
 
   return (
-    <div className={styles.pile} aria-hidden="true">
+    <div
+      className={`${styles.pile} ${loaded ? styles.loaded : ""}`}
+      data-loaded={loaded}
+      aria-hidden="true"
+    >
       {balls.map((ball, i) => (
         <Image
           key={i}
+          ref={i === 0 ? firstImgRef : undefined}
           className={styles.ball}
           style={
             {
@@ -79,6 +96,10 @@ export default function Pile({ side }: { side: Side }) {
           sizes="15vw"
           alt="crumpled excel"
           loading="eager"
+          preload={i === 0}
+          fetchPriority="high"
+          decoding="sync"
+          onLoad={i === 0 ? () => setLoaded(true) : undefined}
         />
       ))}
     </div>

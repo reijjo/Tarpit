@@ -21,9 +21,15 @@ export default async function Bets() {
   return (
     <main className={`${styles.bets_page} wrapper`}>
       <BetsHeader />
-      {betList.map((bet) => (
-        <BetCard key={bet.id} bet={bet} betOptions={betOptions} />
-      ))}
+      {betList && betList.length === 0 ? (
+        <p className={styles.no_bets}>No bets yet. Add a bet to get started.</p>
+      ) : (
+        <>
+          {betList.map((bet) => (
+            <BetCard key={bet.id} bet={bet} betOptions={betOptions} />
+          ))}
+        </>
+      )}
     </main>
   );
 }

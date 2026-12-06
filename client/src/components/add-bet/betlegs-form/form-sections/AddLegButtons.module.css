@@ -1,0 +1,20 @@
+.btn_group {
+  display: flex;
+  gap: 1rem;
+
+  & button {
+    width: 100%;
+    display: flex;
+    gap: 0.5rem;
+    align-items: center;
+    justify-content: center;
+
+    & svg {
+      transform: translateY(1px);
+    }
+  }
+
+  @media (width <= 580px) {
+    flex-direction: column;
+  }
+}

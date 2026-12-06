@@ -10,7 +10,8 @@
   text-align: center;
   border-radius: var(--radius-md);
   cursor: pointer;
-  color: var(--text-light-xs);
+  color: var(--text-light-s);
+  background: var(--primary-xdark);
 
   &:has(input:checked) {
     border-color: var(--primary-base);
