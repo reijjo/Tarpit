@@ -166,7 +166,7 @@ describe("addBet finish intent", () => {
   test("returns step 2 error and preserves betDetails when addNewBet fails", async () => {
     mockAddNewBet.mockResolvedValueOnce({
       success: false,
-      error: "Failed to add new bet",
+      message: "Failed to add new bet",
     });
 
     const prevState: AddBetState = {
