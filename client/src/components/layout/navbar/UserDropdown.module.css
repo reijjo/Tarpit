@@ -1,0 +1,31 @@
+.dropdown {
+  display: flex;
+  flex-direction: column;
+}
+
+.link_wrapper {
+  display: flex;
+  gap: 0.5rem;
+  padding: 0.75rem 1.5rem;
+  align-items: center;
+
+  &:last-child {
+    appearance: none;
+    border: none;
+    background-color: inherit;
+    font-size: inherit;
+    font-family: inherit;
+    cursor: pointer;
+    color: var(--text-light);
+    /* background-color: rgb(from var(--error-dark) r g b / 0.5); */
+
+    &:hover {
+      background-color: var(--error-dark);
+    }
+  }
+
+  &:hover {
+    color: inherit;
+    background-color: var(--primary-dark);
+  }
+}
