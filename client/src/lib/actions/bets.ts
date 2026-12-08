@@ -1,4 +1,7 @@
 "use server";
+import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
+
 import * as z from "zod";
 
 import { AddBetState, initialAddBetState } from "@/lib/forms/addbet-state";
@@ -84,6 +87,44 @@ const handleLegIntent = (
   };
 };
 
+const handleEditLegIntent = (
+  prevState: AddBetState,
+  formData: FormData,
+): AddBetState => {
+  const legId = String(formData.get("legId") ?? "");
+  const values = parseLegValues(formData);
+  const validated = betLegSchema.safeParse(values);
+
+  if (!validated.success) {
+    return {
+      ...prevState,
+      step: 1,
+      notificationId: prevState.notificationId + 1,
+      success: false,
+      errors: z.flattenError(validated.error).fieldErrors,
+      values: {
+        ...prevState.values,
+        currentLeg: values,
+      },
+    };
+  }
+
+  return {
+    ...prevState,
+    step: 1,
+    notificationId: prevState.notificationId + 1,
+    success: true,
+    errors: {},
+    values: {
+      ...prevState.values,
+      currentLeg: initialAddBetState.values.currentLeg,
+      legs: prevState.values.legs.map((leg) =>
+        leg.id === legId ? { ...validated.data, id: leg.id } : leg,
+      ),
+    },
+  };
+};
+
 const handleFinishIntent = async (
   prevState: AddBetState,
   formData: FormData,
@@ -124,14 +165,25 @@ const handleFinishIntent = async (
 
   const res = await addNewBet(validated.data);
 
-  console.log("Add bet response:", res);
+  if (!res.success) {
+    return {
+      ...prevState,
+      step: 2,
+      notificationId: prevState.notificationId + 1,
+      success: false,
+      message: res.message,
+      errors: {
+        form: [res.message ?? res.error],
+      },
+      values: {
+        ...prevState.values,
+        betDetails,
+      },
+    };
+  }
 
-  return {
-    ...initialAddBetState,
-    notificationId: prevState.notificationId + 1,
-    success: true,
-    message: "Added!",
-  };
+  revalidatePath("/bets");
+  redirect("/bets");
 };
 
 export const addBet = async (
@@ -154,6 +206,9 @@ export const addBet = async (
     case "add-leg":
     case "continue":
       return handleLegIntent(prevState, formData, intent);
+
+    case "edit-leg":
+      return handleEditLegIntent(prevState, formData);
   }
 
   if (intent.startsWith("remove-leg:")) {

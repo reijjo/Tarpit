@@ -79,7 +79,7 @@ export const loginUser = async (
     return {
       result: {
         success: false,
-        error: "Please try again.",
+        error: "Connection problems. Please try again.",
       },
       sessionCookie: null,
     };
@@ -93,26 +93,31 @@ export const getCurrentUser = async (): Promise<User | null> => {
     return null;
   }
 
-  const response = await fetch(
-    `${process.env.NEXT_PUBLIC_API_URL}${AUTH_API_URL}/me`,
-    {
-      headers: {
-        Cookie: `id=${sessionCookie.value}`,
+  try {
+    const response = await fetch(
+      `${process.env.NEXT_PUBLIC_API_URL}${AUTH_API_URL}/me`,
+      {
+        headers: { Cookie: `id=${sessionCookie.value}` },
+        cache: "no-store",
+        signal: AbortSignal.timeout(3000),
       },
-      cache: "no-store",
-    },
-  );
+    );
 
-  if (response.status === 401) {
+    if (response.status === 401) {
+      return null;
+    }
+
+    if (!response.ok) {
+      console.error(`Auth check failed: ${response.status}`);
+      return null;
+    }
+
+    const result: ApiResponse<User> = await response.json();
+    return result.success ? result.data : null;
+  } catch (error) {
+    console.error("Auth check failed:", error);
     return null;
   }
-
-  if (!response.ok) {
-    throw new Error("Login session problems.");
-  }
-
-  const result: ApiResponse<User> = await response.json();
-  return result.success ? result.data : null;
 };
 
 export const logoutUser = async (sessionId: string): Promise<boolean> => {

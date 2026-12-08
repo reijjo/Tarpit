@@ -3,13 +3,13 @@ import styles from "./DesktopNav.module.css";
 import Image from "next/image";
 import Link from "next/link";
 
-import { LogOut } from "lucide-react";
+import { ChevronDown } from "lucide-react";
 
 import LinkButton from "@/components/ui/button/LinkButton";
-import { signOut } from "@/lib/actions/auth";
 import { User } from "@/lib/types/user";
 
 import NavLinks from "./NavLinks";
+import UserDropdown from "./UserDropdown";
 
 type DesktopNavProps = {
   user: User | null;
@@ -26,16 +26,19 @@ export default function DesktopNav({ user, closeMenu }: DesktopNavProps) {
       <NavLinks user={user} />
       <div className={`${styles.btn_group} ${styles.nav_links}`}>
         {user ? (
-          <LinkButton
-            href="/login"
-            size="sm"
-            variant="danger"
-            onClick={signOut}
-            className={styles.link_wrapper}
-          >
-            <p>Logout</p>
-            <LogOut size={16} strokeWidth={2} />
-          </LinkButton>
+          <>
+            <button
+              className={styles.user_menu_button}
+              popoverTarget="user-menu"
+            >
+              <p>{user.username}</p>
+              <ChevronDown size={16} />
+            </button>
+            <div popover="auto" id="user-menu" className={styles.user_menu}>
+              <UserDropdown />
+              {/* hello */}
+            </div>
+          </>
         ) : (
           <>
             <LinkButton

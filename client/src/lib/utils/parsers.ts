@@ -73,3 +73,29 @@ export const parseSelection = (
       return selected;
   }
 };
+
+export const resolveSelectedOption = (
+  type: BetType,
+  selection: string,
+  home: string,
+  away: string,
+): string => {
+  if (!selection) return "";
+
+  const homeTeam = home.trim() || "Home";
+  const awayTeam = away.trim() || "Away";
+
+  switch (type) {
+    case "moneyline":
+      if (selection === `${homeTeam} ML`) return "home";
+      if (selection === `${awayTeam} ML`) return "away";
+      return "";
+    case "three_way":
+      if (selection === homeTeam) return "home";
+      if (selection === awayTeam) return "away";
+      if (selection === `${homeTeam}/${awayTeam} Draw`) return "draw";
+      return "";
+    default:
+      return selection;
+  }
+};

@@ -10,6 +10,12 @@ type AddedLegsListProps = {
 };
 
 export default function AddedLegsList({ legs, modify }: AddedLegsListProps) {
+  const legSelections = (leg: AddedLeg) => {
+    const selections = leg.selections.map((s) => s.selection);
+    const parsed = selections.join(", ");
+    return parsed;
+  };
+
   return (
     <>
       {legs.length > 0 && (
@@ -19,7 +25,8 @@ export default function AddedLegsList({ legs, modify }: AddedLegsListProps) {
             {legs.map((leg) => (
               <li key={leg.id} className={styles.leg_item}>
                 <p>
-                  {leg.homeTeam} vs {leg.awayTeam} - {leg.betType} @{" "}
+                  {/* {leg.homeTeam} vs. {leg.awayTeam} - {leg.betType} @{" "} */}
+                  {legSelections(leg)} @{" "}
                   <span className="font-nums">{leg.odds.toFixed(2)}</span>
                 </p>
 

@@ -41,7 +41,7 @@ export default function RegisterFrom() {
           <TextInput
             label="username"
             inputSize="md"
-            placeholder="username"
+            placeholder="Username"
             name="username"
             id="username"
             autoComplete="username"
@@ -51,7 +51,7 @@ export default function RegisterFrom() {
           <TextInput
             label="password"
             inputSize="md"
-            placeholder="password"
+            placeholder="Password"
             name="password"
             id="password"
             autoComplete="off"
@@ -61,7 +61,7 @@ export default function RegisterFrom() {
           <TextInput
             label="confirm password"
             inputSize="md"
-            placeholder="confirm password"
+            placeholder="Confirm password"
             name="passwordConfirm"
             id="passwordConfirm"
             autoComplete="off"

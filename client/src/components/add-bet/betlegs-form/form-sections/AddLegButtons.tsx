@@ -6,14 +6,14 @@ import Button from "@/components/ui/button/Button";
 
 type AddLegButtonsProps = {
   editLegId: string | null;
-  setEditLegId: (id: string | null) => void;
+  onCancelEdit: () => void;
   isPending: boolean;
   hasLegs: boolean;
 };
 
 export default function AddLegButtons({
   editLegId,
-  setEditLegId,
+  onCancelEdit,
   isPending,
   hasLegs,
 }: AddLegButtonsProps) {
@@ -21,11 +21,7 @@ export default function AddLegButtons({
     <>
       {editLegId ? (
         <div className={styles.btn_group}>
-          <Button
-            type="button"
-            variant="outline"
-            onClick={() => setEditLegId(null)}
-          >
+          <Button type="button" variant="outline" onClick={onCancelEdit}>
             Cancel
           </Button>
 

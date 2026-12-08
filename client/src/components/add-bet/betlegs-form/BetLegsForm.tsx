@@ -29,22 +29,46 @@ export default function BetLegsForm({
   const [betType, setBetType] = useState<BetType>("moneyline");
   const [teams, setTeams] = useState<AddBetTeams>(initialTeams);
   const [editLegId, setEditLegId] = useState<string | null>(null);
+  const [editFailed, setEditFailed] = useState(false);
+  const [prevNotificationId, setPrevNotificationId] = useState(
+    state.notificationId,
+  );
+
+  const exitEditMode = () => {
+    setEditLegId(null);
+    setEditFailed(false);
+    setBetType("moneyline");
+    setTeams(initialTeams);
+  };
+
+  if (state.notificationId !== prevNotificationId) {
+    setPrevNotificationId(state.notificationId);
+
+    if (state.success) {
+      exitEditMode();
+    } else if (editLegId) {
+      setEditFailed(true);
+    }
+  }
 
   const { legs } = state.values;
+  const editingLeg = editLegId
+    ? legs.find((leg) => leg.id === editLegId)
+    : undefined;
   const currentLeg =
-    legs.find((leg) => leg.id === editLegId) ?? state.values.currentLeg;
+    editingLeg && !editFailed ? editingLeg : state.values.currentLeg;
 
   const formRef = useRef<HTMLFormElement>(null);
-  const previousLegCount = useRef(legs.length);
+  const resetNotificationId = useRef(state.notificationId);
 
   useEffect(() => {
-    if (legs.length > previousLegCount.current) {
-      formRef.current?.reset();
-      setTeams(initialTeams);
-    }
+    if (state.notificationId === resetNotificationId.current) return;
+    resetNotificationId.current = state.notificationId;
 
-    previousLegCount.current = legs.length;
-  }, [legs.length]);
+    if (state.success) {
+      formRef.current?.reset();
+    }
+  }, [state.notificationId, state.success]);
 
   const modifyLeg = (id: string) => {
     const leg = legs.find((leg) => leg.id === id);
@@ -52,6 +76,7 @@ export default function BetLegsForm({
     if (!leg) return;
 
     setEditLegId(id);
+    setEditFailed(false);
     setBetType(leg.betType);
     setTeams({
       homeTeam: leg.homeTeam,
@@ -86,10 +111,12 @@ export default function BetLegsForm({
       <hr />
 
       <BetSelection
-        key={`${legs.length}-${betType}`}
+        key={`${editLegId ?? "new"}-${legs.length}-${betType}`}
         type={betType}
         home={teams.homeTeam}
         away={teams.awayTeam}
+        initialSelection={currentLeg.selections[0]?.selection ?? ""}
+        initialLivebet={currentLeg.livebet}
         inputError={state.errors.selections}
       />
 
@@ -103,11 +130,11 @@ export default function BetLegsForm({
         />
       )}
 
-      <AddedLegsList legs={legs} modify={modifyLeg} />
+      {!editLegId && <AddedLegsList legs={legs} modify={modifyLeg} />}
 
       <AddLegButtons
         editLegId={editLegId}
-        setEditLegId={setEditLegId}
+        onCancelEdit={exitEditMode}
         isPending={isPending}
         hasLegs={legs.length > 0}
       />

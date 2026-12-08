@@ -47,3 +47,37 @@
   gap: 0.5rem;
   align-items: center;
 }
+
+.user_menu_button {
+  appearance: none;
+  cursor: pointer;
+  border: none;
+  background: inherit;
+  color: inherit;
+  font-family: var(--font-body);
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  font-size: var(--font-base);
+
+  &:hover {
+    color: var(--primary-light);
+  }
+
+  & svg {
+    transform: translateY(2px);
+  }
+}
+
+.user_menu {
+  margin: 0;
+  margin-top: 0.75rem;
+  margin-right: 3rem;
+  /* inset: auto; */
+  position-area: bottom;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--card-b);
+  border-top-color: var(--card-bt);
+  background: var(--primary-xxdark);
+  color: var(--text-light);
+}
