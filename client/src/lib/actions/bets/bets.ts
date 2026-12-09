@@ -5,10 +5,10 @@ import { redirect } from "next/navigation";
 import * as z from "zod";
 
 import { AddBetState, initialAddBetState } from "@/lib/forms/addbet-state";
-import { BetType, FinalType } from "@/lib/types/bets";
+import { addNewBet, modifyBet } from "@/lib/services/bets";
+import { ApiResponse } from "@/lib/types/api";
+import { Bet, BetType, FinalType, UpdateBetData } from "@/lib/types/bets";
 import { betLegSchema, betSchema } from "@/lib/validations/bets";
-
-import { addNewBet } from "../services/bets";
 
 const parseLegValues = (formData: FormData) => {
   return {
@@ -226,4 +226,11 @@ export const addBet = async (
   }
 
   return prevState;
+};
+
+export const updateBet = async (
+  id: number,
+  data: UpdateBetData,
+): Promise<ApiResponse<Bet>> => {
+  return modifyBet(id, data);
 };

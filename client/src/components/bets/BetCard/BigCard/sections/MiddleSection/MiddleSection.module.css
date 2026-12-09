@@ -12,6 +12,11 @@
   gap: 0.25rem;
 }
 
+.leg + .leg {
+  padding-top: 1rem;
+  border-top: 1px solid var(--card-b);
+}
+
 .picks {
   display: flex;
   flex-direction: column;

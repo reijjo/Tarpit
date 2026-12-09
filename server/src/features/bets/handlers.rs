@@ -1,6 +1,6 @@
 use axum::{
     Json,
-    extract::{State, rejection::JsonRejection},
+    extract::{Path, State, rejection::JsonRejection},
     http::StatusCode,
     response::IntoResponse,
 };
@@ -16,8 +16,8 @@ use crate::{
 };
 
 use super::{
-    services::{create_user_bet, get_user_bet_options},
-    types::BetRequest,
+    services::{create_user_bet, get_user_bet_options, update_user_bet},
+    types::{BetRequest, UpdateBetRequest},
 };
 
 pub async fn get_bets(
@@ -68,6 +68,29 @@ pub async fn get_bet_options(
         Json(ApiResponse::success(
             options,
             Some("Your bet options.".to_string()),
+        )),
+    ))
+}
+
+pub async fn update_bet(
+    State(state): State<AppState>,
+    session: Session,
+    Path(bet_id): Path<i64>,
+    payload: Result<Json<UpdateBetRequest>, JsonRejection>,
+) -> Result<impl IntoResponse, AppError> {
+    let user_id = get_session_user_id(&session).await?;
+    let data = parse_json(payload)?;
+    validate_payload(&data, "Invalid bet data.")?;
+
+    let bet = update_user_bet(&state.db, user_id, bet_id, &data).await?;
+
+    tracing::info!("bet: {:#?}", bet);
+
+    Ok((
+        StatusCode::OK,
+        Json(ApiResponse::success(
+            bet,
+            Some("Bet updated successfully.".to_string()),
         )),
     ))
 }

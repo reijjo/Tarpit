@@ -50,6 +50,8 @@ export type AddBetTeams = {
   awayTeam: string;
 };
 
+export type UpdateBetData = Partial<Omit<Bet, "id" | "userId">>;
+
 // -----------
 // Union types
 // -----------

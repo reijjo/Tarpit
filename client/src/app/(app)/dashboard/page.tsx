@@ -9,8 +9,6 @@ export default async function Dashboard() {
     redirect("/login");
   }
 
-  console.log("user", user);
-
   return (
     <main className={`wrapper`}>
       <h1>DASHBOAARRRD GRRR</h1>

@@ -1,13 +1,22 @@
 .dropdown {
   display: flex;
   flex-direction: column;
+  padding: 0.5rem 0.5rem;
+
+  & hr {
+    border: none;
+    border-top: 1px solid var(--muted-base);
+    width: 90%;
+    margin: 0 auto;
+  }
 }
 
 .link_wrapper {
   display: flex;
   gap: 0.5rem;
-  padding: 0.75rem 1.5rem;
+  padding: 0.75rem 1.25rem;
   align-items: center;
+  border-radius: var(--radius-md);
 
   &:last-child {
     appearance: none;
@@ -17,7 +26,6 @@
     font-family: inherit;
     cursor: pointer;
     color: var(--text-light);
-    /* background-color: rgb(from var(--error-dark) r g b / 0.5); */
 
     &:hover {
       background-color: var(--error-dark);

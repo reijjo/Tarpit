@@ -119,8 +119,8 @@ export const signIn = async (
 };
 
 export const signOut = async () => {
-  const cookieStore = cookies();
-  const sessionCookie = (await cookieStore).get("id");
+  const cookieStore = await cookies();
+  const sessionCookie = cookieStore.get("id");
 
   if (sessionCookie) {
     const okLogout = await logoutUser(sessionCookie.value);
@@ -128,8 +128,8 @@ export const signOut = async () => {
     if (!okLogout) {
       console.error("Problems removing cookie");
     }
-
-    (await cookieStore).delete("id");
-    redirect("/login");
   }
+
+  cookieStore.delete("id");
+  redirect("/login");
 };

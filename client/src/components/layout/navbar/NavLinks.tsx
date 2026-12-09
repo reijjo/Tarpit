@@ -30,6 +30,13 @@ const loggedLinks = [
     desc: "dashboard",
     icon: LayoutDashboard,
   },
+
+  {
+    to: "/analytics",
+    desc: "analytics",
+    icon: ChartLine,
+  },
+  { to: "/tips", desc: "betting tips", icon: FishingRod },
   {
     to: "/bets",
     desc: "bets",
@@ -40,12 +47,6 @@ const loggedLinks = [
     desc: "add bet",
     icon: Plus,
   },
-  {
-    to: "/analytics",
-    desc: "analytics",
-    icon: ChartLine,
-  },
-  { to: "/tips", desc: "betting tips", icon: FishingRod },
 ];
 
 export default function NavLinks({ closeMenu, user }: NavLinksProps) {

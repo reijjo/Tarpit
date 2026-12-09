@@ -1,3 +1,5 @@
+use crate::features::bets::types::UpdateBetRequest;
+
 use super::enums::BetStatus;
 use super::types::{Bet, BetLeg, BetLegRequest, BetRequest};
 use sqlx::types::Json;
@@ -123,6 +125,55 @@ pub async fn create_bet(
     }
 
     tx.commit().await?;
+
+    Ok(bet)
+}
+
+// ------------
+// PATCH
+// ------------
+pub async fn update_bet(
+    db: &PgPool,
+    user_id: i64,
+    bet_id: i64,
+    data: &UpdateBetRequest,
+) -> Result<Bet, sqlx::Error> {
+    let mut bet = sqlx::query_as::<_, Bet>(
+        "UPDATE bets
+        SET
+            stake = COALESCE($3, stake),
+            final_odds = COALESCE($4, final_odds),
+            final_type = COALESCE($5, final_type),
+            bookmaker_id = CASE WHEN $6 THEN $7 ELSE bookmaker_id END,
+            tipper_id = CASE WHEN $8 THEN $9 ELSE tipper_id END,
+            status = COALESCE($10, status),
+            notes = CASE WHEN $11 THEN $12 ELSE notes END,
+            freebet = COALESCE($13, freebet),
+            updated_at = NOW()
+        WHERE id = $1 AND user_id = $2
+        RETURNING *",
+    )
+    .bind(bet_id)
+    .bind(user_id)
+    .bind(data.stake)
+    .bind(data.final_odds)
+    .bind(&data.final_type)
+    .bind(data.bookmaker_id.is_some())
+    .bind(data.bookmaker_id.flatten())
+    .bind(data.tipper_id.is_some())
+    .bind(data.tipper_id.flatten())
+    .bind(&data.status)
+    .bind(data.notes.is_some())
+    .bind(data.notes.as_ref().and_then(|notes| notes.as_deref()))
+    .bind(data.freebet)
+    .fetch_one(db)
+    .await?;
+
+    bet.legs = find_user_bet_legs(db, user_id)
+        .await?
+        .into_iter()
+        .filter(|leg| leg.bet_id == bet_id)
+        .collect();
 
     Ok(bet)
 }

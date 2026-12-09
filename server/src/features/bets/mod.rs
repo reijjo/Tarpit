@@ -1,9 +1,12 @@
 use crate::{
-    features::bets::handlers::{create_bet, get_bet_options, get_bets},
+    features::bets::handlers::{create_bet, get_bet_options, get_bets, update_bet},
     middleware::require_auth::require_auth,
     state::AppState,
 };
-use axum::{Router, middleware, routing::get};
+use axum::{
+    Router, middleware,
+    routing::{get, patch},
+};
 
 pub mod bookmakers;
 pub mod categories;
@@ -19,6 +22,7 @@ pub fn router() -> Router<AppState> {
     Router::new()
         .route("/", get(get_bets).post(create_bet))
         .route("/options", get(get_bet_options))
+        .route("/{id}", patch(update_bet))
         .merge(categories::router())
         .merge(bookmakers::router())
         .merge(tippers::router())

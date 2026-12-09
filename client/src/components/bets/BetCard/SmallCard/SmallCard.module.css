@@ -50,16 +50,22 @@
 }
 
 .parsed_bet {
-  font-size: 1em;
-  color: var(--text-light-xs);
+  font-size: 0.95em;
+  color: var(--text-light-s);
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+  display: block;
 
   @media (width <= 600px) {
     font-size: 0.95em;
   }
+}
+
+.separator {
+  margin-inline: 0.6rem;
+  color: var(--text-light-s);
 }
 
 .small_card_content > :last-child {

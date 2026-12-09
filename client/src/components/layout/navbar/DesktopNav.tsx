@@ -36,7 +36,6 @@ export default function DesktopNav({ user, closeMenu }: DesktopNavProps) {
             </button>
             <div popover="auto" id="user-menu" className={styles.user_menu}>
               <UserDropdown />
-              {/* hello */}
             </div>
           </>
         ) : (
