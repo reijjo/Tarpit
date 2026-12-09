@@ -73,9 +73,8 @@
   margin: 0;
   margin-top: 0.75rem;
   margin-right: 3rem;
-  /* inset: auto; */
   position-area: bottom;
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-lg);
   border: 1px solid var(--card-b);
   border-top-color: var(--card-bt);
   background: var(--primary-xxdark);

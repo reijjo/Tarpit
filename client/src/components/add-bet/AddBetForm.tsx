@@ -2,7 +2,7 @@
 
 import { useActionState } from "react";
 
-import { addBet } from "@/lib/actions/bets";
+import { addBet } from "@/lib/actions/bets/bets";
 import { initialAddBetState } from "@/lib/forms/addbet-state";
 
 import BetLegsForm from "./betlegs-form/BetLegsForm";

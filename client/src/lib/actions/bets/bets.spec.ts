@@ -10,6 +10,10 @@ const mockAddNewBet = mock(async () => ({
   success: true,
   message: "Added!",
 }));
+const mockModifyBet = mock(async () => ({
+  success: true,
+  message: "Updated!",
+}));
 
 mock.module("next/cache", () => ({
   revalidatePath: mockRevalidatePath,
@@ -19,8 +23,9 @@ mock.module("next/navigation", () => ({
   redirect: mockRedirect,
 }));
 
-mock.module("../services/bets", () => ({
+mock.module("@/lib/services/bets", () => ({
   addNewBet: mockAddNewBet,
+  modifyBet: mockModifyBet,
 }));
 
 const { addBet } = await import("./bets");

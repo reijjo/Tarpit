@@ -1,9 +1,9 @@
 use super::{
     bookmakers::repository::find_user_bookmakers,
     categories::repository::find_user_categories,
-    repository::{create_bet, find_user_bets},
+    repository::{create_bet, find_user_bets, update_bet},
     tippers::repository::find_user_tippers,
-    types::{Bet, BetLegRequest, BetOptions, BetRequest},
+    types::{Bet, BetLegRequest, BetOptions, BetRequest, UpdateBetRequest},
 };
 use crate::errors::{AppError, ErrorDetails};
 use crate::features::bets::bookmakers::repository::find_or_create_user_bookmaker;
@@ -41,7 +41,40 @@ pub async fn create_user_bet(
     Ok(bet)
 }
 
+pub async fn update_user_bet(
+    db: &PgPool,
+    user_id: i64,
+    bet_id: i64,
+    data: &UpdateBetRequest,
+) -> Result<Bet, AppError> {
+    validate_bookmaker(db, user_id, data.bookmaker_id.flatten()).await?;
+    validate_tipper(db, user_id, data.tipper_id.flatten()).await?;
+
+    let bet = update_bet(db, user_id, bet_id, data)
+        .await
+        .map_err(|error| {
+            if let sqlx::Error::RowNotFound = &error {
+                return AppError::NotFound(ErrorDetails {
+                    error: "BET_NOT_FOUND".to_string(),
+                    message: Some("Bet not found.".to_string()),
+                });
+            }
+
+            tracing::error!("Failed to update bet: {error}");
+
+            AppError::Internal(ErrorDetails {
+                error: "DATABASE_ERROR".to_string(),
+                message: Some("Unable to update bet.".to_string()),
+            })
+        })?;
+
+    Ok(bet)
+}
+
+// ------------
 // Helpers
+// ------------
+
 async fn resolve_bookmaker(
     db: &PgPool,
     user_id: i64,
@@ -102,4 +135,49 @@ pub async fn get_user_bet_options(db: &PgPool, user_id: i64) -> Result<BetOption
         bookmakers,
         tippers,
     })
+}
+
+async fn validate_bookmaker(
+    db: &PgPool,
+    user_id: i64,
+    bookmaker_id: Option<i64>,
+) -> Result<(), AppError> {
+    let Some(bookmaker_id) = bookmaker_id else {
+        return Ok(());
+    };
+
+    let bookmakers = find_user_bookmakers(db, user_id).await?;
+
+    if !bookmakers
+        .iter()
+        .any(|bookmaker| bookmaker.id == bookmaker_id)
+    {
+        return Err(AppError::BadRequest(ErrorDetails {
+            error: "INVALID_BOOKMAKER".to_string(),
+            message: Some("Invalid bookmaker.".to_string()),
+        }));
+    }
+
+    Ok(())
+}
+
+async fn validate_tipper(
+    db: &PgPool,
+    user_id: i64,
+    tipper_id: Option<i64>,
+) -> Result<(), AppError> {
+    let Some(tipper_id) = tipper_id else {
+        return Ok(());
+    };
+
+    let tippers = find_user_tippers(db, user_id).await?;
+
+    if !tippers.iter().any(|tipper| tipper.id == tipper_id) {
+        return Err(AppError::BadRequest(ErrorDetails {
+            error: "INVALID_TIPPER".to_string(),
+            message: Some("Invalid tipper.".to_string()),
+        }));
+    }
+
+    Ok(())
 }

@@ -2,7 +2,8 @@
 
 import { useState } from "react";
 
-import type { Bet, BetOptions } from "@/lib/types/bets";
+import { updateBet } from "@/lib/actions/bets/bets";
+import type { Bet, BetOptions, BetStatus } from "@/lib/types/bets";
 
 import BigCard from "./BigCard/BigCard";
 import SmallCard from "./SmallCard/SmallCard";
@@ -18,12 +19,23 @@ export default function BetCard({ bet, betOptions }: BetCardProps) {
   const statusStyle =
     status === "half_won" ? "won" : status === "half_lost" ? "lost" : status;
 
+  const handleStatusChange = async (newStatus: BetStatus) => {
+    const res = await updateBet(bet.id, { status: newStatus });
+
+    if (!res.success) {
+      console.error(res.error);
+      return;
+    }
+
+    setStatus(res.data.status);
+  };
+
   return (
     <>
       {!isOpen ? (
         <SmallCard
           onOpen={() => setIsOpen(true)}
-          onStatusChange={setStatus}
+          onStatusChange={handleStatusChange}
           stake={bet.stake}
           legs={bet.legs}
           odds={bet.finalOdds}
@@ -36,7 +48,7 @@ export default function BetCard({ bet, betOptions }: BetCardProps) {
           betOptions={betOptions}
           status={status}
           statusStyle={statusStyle}
-          onStatusChange={setStatus}
+          onStatusChange={handleStatusChange}
           onClose={() => setIsOpen(false)}
         />
       )}

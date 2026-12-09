@@ -1,8 +1,7 @@
 import styles from "./MiddleSection.module.css";
 
 import { BetLeg, BetOption, BetStatus } from "@/lib/types/bets";
-import { getOptionName } from "@/lib/utils/bet-options";
-import { formatBetType } from "@/lib/utils/parsers";
+import { BET_TYPE_LABELS, getOptionName } from "@/lib/utils/bet-options";
 
 import MatchResult from "./MatchResult";
 import NotesButtons from "./NotesButtons";
@@ -36,7 +35,7 @@ export default function MiddleSection({
           <div className={styles.picks}>
             <div className={styles.pick_info}>
               <span>{getOptionName(categories, b.categoryId)}</span>
-              <span>{formatBetType(b.betType)}</span>
+              <span>{BET_TYPE_LABELS[b.betType]}</span>
               <span className={`font-nums`}>{Number(b.odds).toFixed(2)}</span>
             </div>
 
@@ -44,7 +43,6 @@ export default function MiddleSection({
           </div>
         </div>
       ))}
-
       <NotesButtons notes={notes} />
     </div>
   );

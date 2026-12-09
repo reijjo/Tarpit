@@ -2,9 +2,8 @@ import styles from "./SelectionList.module.css";
 
 import { useState } from "react";
 
-import type { BetLeg, BetStatus } from "@/lib/types/bets";
-
 import StatusDropdown from "@/components/bets/status-dropdown/StatusDropdown";
+import type { BetLeg, BetStatus } from "@/lib/types/bets";
 
 type SelectionListProps = {
   pick: BetLeg;

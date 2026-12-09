@@ -1,5 +1,5 @@
 import { ApiResponse } from "@/lib/types/api";
-import { Bet, BetOptions } from "@/lib/types/bets";
+import { Bet, BetOptions, UpdateBetData } from "@/lib/types/bets";
 
 import { getSessionHeaders } from "../utils/session";
 import { BetData } from "../validations/bets";
@@ -100,6 +100,50 @@ export const addNewBet = async (data: BetData): Promise<ApiResponse<Bet>> => {
     return {
       success: false,
       error: "Something went wrong while adding the bet. Please try again.",
+    };
+  }
+};
+
+export const modifyBet = async (
+  id: number,
+  data: UpdateBetData,
+): Promise<ApiResponse<Bet>> => {
+  if (!id) {
+    return {
+      success: false,
+      error: "Invalid call.",
+    };
+  }
+
+  try {
+    const response = await fetch(
+      `${process.env.NEXT_PUBLIC_API_URL}${BETS_API_URL}/${id}`,
+      {
+        method: "PATCH",
+        headers: {
+          ...(await getSessionHeaders()),
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(data),
+      },
+    );
+
+    const result: ApiResponse<Bet> = await response.json();
+
+    if (!response.ok) {
+      return {
+        success: false,
+        error: result.message || "Failed to update bet status.",
+      };
+    }
+
+    return result;
+  } catch (error) {
+    console.error("Error updating bet status.", error);
+    return {
+      success: false,
+      error:
+        "Something weird happened when updating the bet status. Please try again",
     };
   }
 };

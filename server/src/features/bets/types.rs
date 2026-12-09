@@ -68,6 +68,32 @@ pub struct BetRequest {
     pub legs: Vec<BetLegRequest>,
 }
 
+#[derive(Debug, Deserialize, Validate)]
+#[serde(rename_all = "camelCase")]
+pub struct UpdateBetRequest {
+    #[validate(custom(function = "validate_decimal"))]
+    pub stake: Option<Decimal>,
+
+    #[validate(custom(function = "validate_decimal"))]
+    pub final_odds: Option<Decimal>,
+
+    pub final_type: Option<FinalType>,
+
+    #[serde(default, with = "serde_with::rust::double_option")]
+    pub bookmaker_id: Option<Option<i64>>,
+
+    #[serde(default, with = "serde_with::rust::double_option")]
+    pub tipper_id: Option<Option<i64>>,
+
+    pub status: Option<BetStatus>,
+
+    #[serde(default, with = "serde_with::rust::double_option")]
+    #[validate(length(max = 255, message = "Max 255 characters in notes"))]
+    pub notes: Option<Option<String>>,
+
+    pub freebet: Option<bool>,
+}
+
 // -------------------
 // Bet legs
 // -------------------

@@ -55,4 +55,5 @@ export async function submitLogin(
 
 export async function loginUser(page: Page) {
   await submitLogin(page);
+  await page.waitForURL(/\/dashboard$/);
 }

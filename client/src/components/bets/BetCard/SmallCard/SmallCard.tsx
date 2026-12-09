@@ -1,5 +1,7 @@
 import styles from "./SmallCard.module.css";
 
+import { Fragment } from "react";
+
 import StatusDropdown from "@/components/bets/status-dropdown/StatusDropdown";
 import { BET_STATUSES } from "@/lib/types/bets";
 import type { BetLeg, BetStatus } from "@/lib/types/bets";
@@ -16,6 +18,22 @@ type SmallCardProps = {
   statusStyle: "pending" | "won" | "lost" | "push";
 };
 
+const SINGLE_LINE_TYPES = new Set([
+  "moneyline",
+  "three_way",
+  "handicap",
+  "other",
+  "correct_score",
+]);
+
+const formatLeg = (leg: BetLeg): string => {
+  const selections = leg.selections.map((s) => s.selection).join(", ");
+
+  return SINGLE_LINE_TYPES.has(leg.betType)
+    ? selections
+    : `${leg.homeTeam} / ${leg.awayTeam} - ${selections}`;
+};
+
 export default function SmallCard({
   status,
   onOpen,
@@ -25,29 +43,27 @@ export default function SmallCard({
   odds,
   statusStyle,
 }: SmallCardProps) {
-  const parseBet = (legs: BetLeg[]): string => {
-    return legs
-      .map((leg) => {
-        const selections = leg.selections.map((s) => s.selection).join(", ");
-
-        if (["moneyline", "three_way", "handicap"].includes(leg.betType)) {
-          return selections;
-        }
-
-        return `${leg.homeTeam} / ${leg.awayTeam} - ${selections}`;
-      })
-      .join(" · ");
-  };
-
   return (
     <div className={`${styles.small_card} ${styles[statusStyle]}`}>
       <div className={styles.small_card_content}>
         <button type="button" className={styles.open_button} onClick={onOpen}>
           <h2 className="font-nums">{stake}u</h2>
-          <p className={styles.parsed_bet}>{parseBet(legs)}</p>
-          <h3 className={`${styles.odds} font-nums`}>
+          {/* <p className={styles.parsed_bet}>{parseBet(legs)}</p> */}
+          <span className={styles.parsed_bet}>
+            {legs.map((leg, i) => (
+              <Fragment key={leg.id}>
+                {i > 0 && (
+                  <span className={styles.separator} aria-hidden="true">
+                    ·
+                  </span>
+                )}
+                {formatLeg(leg)}
+              </Fragment>
+            ))}
+          </span>
+          <p className={`${styles.odds} font-nums`}>
             @ {Number(odds).toFixed(2)}
-          </h3>
+          </p>
         </button>
         <StatusDropdown
           value={status}
