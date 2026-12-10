@@ -5,6 +5,7 @@ import Link from "next/link";
 
 import { ChevronDown } from "lucide-react";
 
+import Button from "@/components/ui/button/Button";
 import LinkButton from "@/components/ui/button/LinkButton";
 import { User } from "@/lib/types/user";
 
@@ -27,13 +28,15 @@ export default function DesktopNav({ user, closeMenu }: DesktopNavProps) {
       <div className={`${styles.btn_group} ${styles.nav_links}`}>
         {user ? (
           <>
-            <button
+            <Button
               className={styles.user_menu_button}
               popoverTarget="user-menu"
+              size="xs"
+              variant="outline"
             >
               <p>{user.username}</p>
               <ChevronDown size={16} />
-            </button>
+            </Button>
             <div popover="auto" id="user-menu" className={styles.user_menu}>
               <UserDropdown />
             </div>

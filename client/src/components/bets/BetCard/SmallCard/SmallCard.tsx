@@ -24,6 +24,7 @@ const SINGLE_LINE_TYPES = new Set([
   "handicap",
   "other",
   "correct_score",
+  "player_props",
 ]);
 
 const formatLeg = (leg: BetLeg): string => {

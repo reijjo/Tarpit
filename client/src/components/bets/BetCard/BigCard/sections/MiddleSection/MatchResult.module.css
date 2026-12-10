@@ -28,3 +28,57 @@
 .muted {
   color: var(--text-light-xs);
 }
+
+.results .result_trigger {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0;
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
+  color: inherit;
+  font-size: inherit;
+  font-weight: inherit;
+  letter-spacing: normal;
+  text-decoration: none;
+  text-transform: none;
+
+  &:hover {
+    color: var(--accent-xlight);
+    background: transparent;
+    box-shadow: none;
+  }
+}
+
+.result_popover {
+  position-area: bottom;
+  box-sizing: border-box;
+  width: 12rem;
+  max-width: calc(100vw - 2rem);
+  padding: 0.5rem 1rem;
+  margin-right: 8rem;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--card-b);
+  border-top-color: var(--card-bt);
+  background-color: var(--primary-xdark);
+}
+
+.result_form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  color: var(--text-light);
+
+  & button {
+    margin-top: 0.5rem;
+    width: 100%;
+  }
+
+  & > [role="alert"] {
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+}

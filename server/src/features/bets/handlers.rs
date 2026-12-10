@@ -7,7 +7,7 @@ use axum::{
 use tower_sessions::Session;
 
 use crate::{
-    errors::AppError,
+    errors::{AppError, ErrorDetails},
     features::bets::services::get_user_bets,
     state::AppState,
     types::api_response::ApiResponse,
@@ -16,8 +16,8 @@ use crate::{
 };
 
 use super::{
-    services::{create_user_bet, get_user_bet_options, update_user_bet},
-    types::{BetRequest, UpdateBetRequest},
+    services::{create_user_bet, get_user_bet_options, update_user_bet, update_user_bet_leg},
+    types::{BetRequest, UpdateBetLegRequest, UpdateBetRequest},
 };
 
 pub async fn get_bets(
@@ -91,6 +91,37 @@ pub async fn update_bet(
         Json(ApiResponse::success(
             bet,
             Some("Bet updated successfully.".to_string()),
+        )),
+    ))
+}
+
+pub async fn update_bet_leg(
+    State(state): State<AppState>,
+    session: Session,
+    Path((bet_id, leg_id)): Path<(i64, i64)>,
+    payload: Result<Json<UpdateBetLegRequest>, JsonRejection>,
+) -> Result<impl IntoResponse, AppError> {
+    let user_id = get_session_user_id(&session).await?;
+
+    let data = parse_json(payload)?;
+    validate_payload(&data, "Invalid bet leg data.")?;
+
+    if data.home_result.is_some() != data.away_result.is_some()
+        || data.home_result.flatten().is_some() != data.away_result.flatten().is_some()
+    {
+        return Err(AppError::BadRequest(ErrorDetails {
+            error: "INVALID_SCORE".to_string(),
+            message: Some("Both results or no results at all, thanks.".to_string()),
+        }));
+    }
+
+    let leg = update_user_bet_leg(&state.db, user_id, bet_id, leg_id, &data).await?;
+
+    Ok((
+        StatusCode::OK,
+        Json(ApiResponse::success(
+            leg,
+            Some("Bet leg updated successfully.".to_string()),
         )),
     ))
 }

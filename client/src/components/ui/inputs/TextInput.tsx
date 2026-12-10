@@ -6,7 +6,7 @@ type TextInputProps = {
   label?: string;
   isOptional?: boolean;
   type?: string;
-  inputSize?: "sm" | "md" | "lg";
+  inputSize?: "xs" | "sm" | "md" | "lg";
   inputError?: string[];
 } & ComponentProps<"input">;
 

@@ -1,5 +1,5 @@
 use crate::{
-    features::bets::handlers::{create_bet, get_bet_options, get_bets, update_bet},
+    features::bets::handlers::{create_bet, get_bet_options, get_bets, update_bet, update_bet_leg},
     middleware::require_auth::require_auth,
     state::AppState,
 };
@@ -23,6 +23,7 @@ pub fn router() -> Router<AppState> {
         .route("/", get(get_bets).post(create_bet))
         .route("/options", get(get_bet_options))
         .route("/{id}", patch(update_bet))
+        .route("/{id}/legs/{leg_id}", patch(update_bet_leg))
         .merge(categories::router())
         .merge(bookmakers::router())
         .merge(tippers::router())
