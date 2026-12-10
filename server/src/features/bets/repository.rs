@@ -1,7 +1,5 @@
-use crate::features::bets::types::UpdateBetRequest;
-
 use super::enums::BetStatus;
-use super::types::{Bet, BetLeg, BetLegRequest, BetRequest};
+use super::types::{Bet, BetLeg, BetLegRequest, BetRequest, UpdateBetLegRequest, UpdateBetRequest};
 use sqlx::types::Json;
 use sqlx::{PgPool, Postgres, Transaction};
 
@@ -176,4 +174,52 @@ pub async fn update_bet(
         .collect();
 
     Ok(bet)
+}
+
+pub async fn update_bet_leg(
+    db: &PgPool,
+    user_id: i64,
+    bet_id: i64,
+    leg_id: i64,
+    data: &UpdateBetLegRequest,
+) -> Result<BetLeg, sqlx::Error> {
+    sqlx::query_as::<_, BetLeg>(
+        "UPDATE bet_legs bl
+        SET
+            category_id = COALESCE($4, bl.category_id),
+            home_team = COALESCE($5, bl.home_team),
+            away_team = COALESCE($6, bl.away_team),
+            event_date = COALESCE($7, bl.event_date),
+            livebet = COALESCE($8, bl.livebet),
+            odds = COALESCE($9, bl.odds),
+            bet_type = COALESCE($10, bl.bet_type),
+            selections = COALESCE($11, bl.selections),
+            home_result = CASE WHEN $12 THEN $13 ELSE bl.home_result END,
+            away_result = CASE WHEN $14 THEN $15 ELSE bl.away_result END,
+            result = COALESCE($16, bl.result)
+        FROM bets b
+        WHERE bl.id = $1
+            AND bl.bet_id = $2
+            AND b.id = bl.bet_id
+            AND b.user_id = $3
+        RETURNING bl.*",
+    )
+    .bind(leg_id)
+    .bind(bet_id)
+    .bind(user_id)
+    .bind(data.category_id)
+    .bind(&data.home_team)
+    .bind(&data.away_team)
+    .bind(data.event_date)
+    .bind(data.livebet)
+    .bind(data.odds)
+    .bind(&data.bet_type)
+    .bind(data.selections.as_ref().map(Json))
+    .bind(data.home_result.is_some())
+    .bind(data.home_result.flatten())
+    .bind(data.away_result.is_some())
+    .bind(data.away_result.flatten())
+    .bind(&data.result)
+    .fetch_one(db)
+    .await
 }

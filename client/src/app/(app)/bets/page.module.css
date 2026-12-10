@@ -1,9 +1,29 @@
 .bets_page {
   display: flex;
   flex-direction: column;
-  gap: 1rem;
+  gap: 2rem;
   padding-bottom: 4rem;
   width: min(100%, 800px);
+}
+
+.bets_list {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.date_group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.event_date {
+  margin: 0;
+  padding-left: 1rem;
+  color: var(--text-light-xs);
+  font-size: var(--text-sm);
+  text-align: left;
 }
 
 .no_bets {

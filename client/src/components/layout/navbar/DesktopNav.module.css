@@ -69,9 +69,13 @@
   }
 }
 
+button.user_menu_button {
+  display: flex;
+}
+
 .user_menu {
   margin: 0;
-  margin-top: 0.75rem;
+  margin-top: 0.5rem;
   margin-right: 3rem;
   position-area: bottom;
   border-radius: var(--radius-lg);

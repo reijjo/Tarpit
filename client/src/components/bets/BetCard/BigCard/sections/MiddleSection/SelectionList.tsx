@@ -3,6 +3,8 @@ import styles from "./SelectionList.module.css";
 import { useState } from "react";
 
 import StatusDropdown from "@/components/bets/status-dropdown/StatusDropdown";
+import Notification from "@/components/ui/notification/Notification";
+import { updateBetSelectionResults } from "@/lib/actions/bets/bets";
 import type { BetLeg, BetStatus } from "@/lib/types/bets";
 
 type SelectionListProps = {
@@ -10,47 +12,71 @@ type SelectionListProps = {
 };
 
 export default function SelectionList({ pick }: SelectionListProps) {
-  const [selectionStatuses, setSelectionStatuses] = useState<
-    Record<string, BetStatus>
-  >(
-    () =>
-      Object.fromEntries(
-        pick.selections.map((selection) => [
-          selection.id,
-          selection.result ?? "pending",
-        ]),
-      ) as Record<string, BetStatus>,
-  );
+  const [selections, setSelections] = useState(pick.selections);
+  const [isSaving, setIsSaving] = useState(false);
+  const [saveError, setSaveError] = useState("");
+
+  const hasStatusDropdown =
+    pick.betType === "bet_builder" || pick.betType === "player_props";
+
+  const handleStatusChange = async (selectionId: string, result: BetStatus) => {
+    const previousSelections = selections;
+    const updatedSelections = selections.map((selection) =>
+      selection.id === selectionId ? { ...selection, result } : selection,
+    );
+
+    setSelections(updatedSelections);
+    setIsSaving(true);
+    setSaveError("");
+
+    const response = await updateBetSelectionResults(
+      pick.betId,
+      pick.id,
+      updatedSelections,
+    );
+
+    if (response.success) {
+      setSelections(response.data.selections);
+    } else {
+      setSelections(previousSelections);
+      setSaveError(response.message ?? response.error);
+    }
+
+    setIsSaving(false);
+  };
 
   return (
-    <ul className={styles.selection_list}>
-      {pick.selections.map((selection) => (
-        <li key={selection.id}>
-          <span className={styles.selection_text}>
-            <span
-              className={styles.selection_label}
-              title={selection.selection}
-            >
-              {selection.selection}
+    <>
+      {saveError && (
+        <Notification message={saveError} variant="error" size="sm" />
+      )}
+      <ul className={styles.selection_list}>
+        {selections.map((selection) => (
+          <li key={selection.id}>
+            <span className={styles.selection_text}>
+              <span
+                className={styles.selection_label}
+                title={selection.selection}
+              >
+                {selection.selection}
+              </span>
             </span>
-          </span>
 
-          {pick.betType === "bet_builder" && (
-            <StatusDropdown
-              variant="selection"
-              label={`${selection.selection} status`}
-              value={selectionStatuses[selection.id] ?? "pending"}
-              options={["pending", "won", "lost"]}
-              onChange={(nextStatus) =>
-                setSelectionStatuses((current) => ({
-                  ...current,
-                  [selection.id]: nextStatus,
-                }))
-              }
-            />
-          )}
-        </li>
-      ))}
-    </ul>
+            {hasStatusDropdown && (
+              <StatusDropdown
+                variant="selection"
+                label={`${selection.selection} status`}
+                value={selection.result ?? "pending"}
+                options={["pending", "won", "lost"]}
+                disabled={isSaving}
+                onChange={(nextStatus) =>
+                  handleStatusChange(selection.id, nextStatus)
+                }
+              />
+            )}
+          </li>
+        ))}
+      </ul>
+    </>
   );
 }

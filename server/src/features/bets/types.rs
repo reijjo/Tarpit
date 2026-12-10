@@ -134,6 +134,40 @@ pub struct BetLeg {
     pub result: BetStatus,
 }
 
+// Update bet leg
+#[derive(Debug, Deserialize, Validate)]
+#[serde(rename_all = "camelCase")]
+pub struct UpdateBetLegRequest {
+    pub category_id: Option<i64>,
+
+    #[validate(custom(function = "validate_name_length"))]
+    pub home_team: Option<String>,
+
+    #[validate(custom(function = "validate_name_length"))]
+    pub away_team: Option<String>,
+
+    pub event_date: Option<NaiveDate>,
+    pub livebet: Option<bool>,
+
+    #[validate(custom(function = "validate_decimal"))]
+    pub odds: Option<Decimal>,
+
+    pub bet_type: Option<BetType>,
+
+    #[validate(nested)]
+    pub selections: Option<Vec<BetSelection>>,
+
+    #[serde(default, with = "serde_with::rust::double_option")]
+    #[validate(range(min = 0, code = "INVALID_HOME_RESULT", message = "Can't be negative"))]
+    pub home_result: Option<Option<i32>>,
+
+    #[serde(default, with = "serde_with::rust::double_option")]
+    #[validate(range(min = 0, code = "INVALID_AWAY_RESULT", message = "Can't be negative"))]
+    pub away_result: Option<Option<i32>>,
+
+    pub result: Option<BetStatus>,
+}
+
 #[derive(Debug, Deserialize, Validate, Serialize)]
 #[serde(rename_all = "camelCase")]
 #[validate(schema(function = "validate_bet_leg"))]

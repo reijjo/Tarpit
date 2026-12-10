@@ -11,6 +11,7 @@ type StatusDropdownProps = {
   variant?: "card" | "selection";
   label?: string;
   selectedLabel?: string;
+  disabled?: boolean;
 };
 
 const STATUS_LABELS: Record<BetStatus, string> = {
@@ -29,6 +30,7 @@ export default function StatusDropdown({
   variant = "card",
   label = "Bet status",
   selectedLabel,
+  disabled = false,
 }: StatusDropdownProps) {
   return (
     <div
@@ -42,6 +44,7 @@ export default function StatusDropdown({
       <select
         aria-label={label}
         value={value}
+        disabled={disabled}
         onChange={(event) => onChange(event.target.value as BetStatus)}
       >
         {options.map((status) => (

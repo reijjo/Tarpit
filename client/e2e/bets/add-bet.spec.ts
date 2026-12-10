@@ -77,4 +77,34 @@ test.describe("Add bet form", () => {
     await expect(page).toHaveURL(/\/bets$/);
     await expect(page.getByText("HJK ML", { exact: true })).toBeVisible();
   });
+
+  test("successfully adds a Bet Builder bet", async ({ page }) => {
+    await page.getByLabel("Home Team").fill("HJK");
+    await page.getByLabel("Away Team").fill("KuPS");
+    await page.getByLabel("Sport/League").fill("Veikkausliiga");
+    await page.getByLabel("bet type").selectOption("bet_builder");
+    await page.getByLabel("Odds").fill("2.5");
+
+    const selectionDraft = page.getByPlaceholder("e.g LeBron 20+ points");
+    await selectionDraft.fill("HJK to win");
+    await page.getByRole("button", { name: "Add", exact: true }).click();
+    await selectionDraft.fill("Over 2.5 goals");
+    await page.getByRole("button", { name: "Add", exact: true }).click();
+    await page.getByRole("button", { name: "Continue" }).click();
+
+    await page.getByLabel("Bookmaker").fill("Veikkaus");
+    await page.getByLabel("Stake").fill("10");
+    await page.getByRole("button", { name: "Add Bet" }).click();
+
+    await expect(page).toHaveURL(/\/bets$/);
+    await page
+      .getByRole("button", {
+        name: /HJK \/ KuPS - HJK to win, Over 2\.5 goals/,
+      })
+      .click();
+    await expect(page.getByText("HJK to win", { exact: true })).toBeVisible();
+    await expect(
+      page.getByText("Over 2.5 goals", { exact: true }),
+    ).toBeVisible();
+  });
 });

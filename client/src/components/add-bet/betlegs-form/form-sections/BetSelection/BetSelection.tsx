@@ -5,9 +5,10 @@ import { useState } from "react";
 
 import Checkbox from "@/components/ui/inputs/Checkbox";
 import TextInput from "@/components/ui/inputs/TextInput";
-import { BetType } from "@/lib/types/bets";
+import type { BetSelection as BetSelectionValue, BetType } from "@/lib/types/bets";
 import { parseSelection, resolveSelectedOption } from "@/lib/utils/parsers";
 
+import BetBuilder from "./SelectionSections/BetBuilder";
 import Moneyline from "./SelectionSections/Moneyline";
 import ThreeWay from "./SelectionSections/ThreeWay";
 
@@ -15,7 +16,7 @@ type BetSelectionProps = {
   type: BetType;
   home: string;
   away: string;
-  initialSelection?: string;
+  initialSelections?: BetSelectionValue[];
   initialLivebet?: boolean;
   inputError?: string[];
 };
@@ -24,16 +25,28 @@ export default function BetSelection({
   type,
   home,
   away,
-  initialSelection = "",
+  initialSelections = [],
   initialLivebet = false,
   inputError = [],
 }: BetSelectionProps) {
+  const [singleInitialSelection] = initialSelections;
   const [selected, setSelected] = useState(() =>
-    resolveSelectedOption(type, initialSelection, home, away),
+    resolveSelectedOption(
+      type,
+      singleInitialSelection?.selection ?? "",
+      home,
+      away,
+    ),
+  );
+  const [builderSelections, setBuilderSelections] = useState(
+    () => initialSelections,
   );
 
   const isInvalid = inputError && inputError.length > 0;
-  const selection = parseSelection(type, selected, home, away);
+  const selection =
+    type === "bet_builder"
+      ? builderSelections.map(({ selection }) => selection).join(", ")
+      : parseSelection(type, selected, home, away);
 
   const renderSelection = () => {
     switch (type) {
@@ -54,6 +67,14 @@ export default function BetSelection({
             away={away}
             selected={selected}
             onSelect={setSelected}
+          />
+        );
+
+      case "bet_builder":
+        return (
+          <BetBuilder
+            selections={builderSelections}
+            onSelectionsChange={setBuilderSelections}
           />
         );
 

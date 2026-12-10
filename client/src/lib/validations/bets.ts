@@ -79,6 +79,22 @@ export const betSchema = z.object({
   legs: z.array(betLegSchema).min(1, "Bet must contain at least one leg"),
 });
 
+export const betLegResultSchema = z.object({
+  homeResult: z
+    .string()
+    .trim()
+    .regex(/^\d*$/, "Enter a whole number")
+    .transform((value) => (value === "" ? null : Number(value)))
+    .pipe(z.number().int().max(2_147_483_647, "Score is too large").nullable()),
+  awayResult: z
+    .string()
+    .trim()
+    .regex(/^\d*$/, "Enter a whole number")
+    .transform((value) => (value === "" ? null : Number(value)))
+    .pipe(z.number().int().max(2_147_483_647, "Score is too large").nullable()),
+});
+
 export type BetSelectionData = z.infer<typeof betSelectionSchema>;
 export type BetLegData = z.infer<typeof betLegSchema>;
 export type BetData = z.infer<typeof betSchema>;
+export type BetLegResultData = z.infer<typeof betLegResultSchema>;

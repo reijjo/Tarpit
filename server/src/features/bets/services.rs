@@ -1,9 +1,12 @@
+use super::validators::validate_selections;
 use super::{
     bookmakers::repository::find_user_bookmakers,
     categories::repository::find_user_categories,
-    repository::{create_bet, find_user_bets, update_bet},
+    repository::{create_bet, find_user_bet_legs, find_user_bets, update_bet, update_bet_leg},
     tippers::repository::find_user_tippers,
-    types::{Bet, BetLegRequest, BetOptions, BetRequest, UpdateBetRequest},
+    types::{
+        Bet, BetLeg, BetLegRequest, BetOptions, BetRequest, UpdateBetLegRequest, UpdateBetRequest,
+    },
 };
 use crate::errors::{AppError, ErrorDetails};
 use crate::features::bets::bookmakers::repository::find_or_create_user_bookmaker;
@@ -69,6 +72,60 @@ pub async fn update_user_bet(
         })?;
 
     Ok(bet)
+}
+
+pub async fn update_user_bet_leg(
+    db: &PgPool,
+    user_id: i64,
+    bet_id: i64,
+    leg_id: i64,
+    data: &UpdateBetLegRequest,
+) -> Result<BetLeg, AppError> {
+    validate_category(db, user_id, data.category_id).await?;
+
+    if data.bet_type.is_some() || data.selections.is_some() {
+        let legs = find_user_bet_legs(db, user_id).await?;
+
+        let leg = legs
+            .iter()
+            .find(|leg| leg.id == leg_id && leg.bet_id == bet_id)
+            .ok_or_else(|| {
+                AppError::NotFound(ErrorDetails {
+                    error: "BET_LEG_NOT_FOUND".to_string(),
+                    message: Some("Bet leg not found.".to_string()),
+                })
+            })?;
+
+        let bet_type = data.bet_type.as_ref().unwrap_or(&leg.bet_type);
+        let selections = data.selections.as_ref().unwrap_or(&leg.selections);
+
+        validate_selections(bet_type, selections).map_err(|error| {
+            AppError::BadRequest(ErrorDetails {
+                error: error.code.to_string(),
+                message: error.message.map(|message| message.into_owned()),
+            })
+        })?;
+    }
+
+    let leg = update_bet_leg(db, user_id, bet_id, leg_id, data)
+        .await
+        .map_err(|error| {
+            if let sqlx::Error::RowNotFound = &error {
+                return AppError::NotFound(ErrorDetails {
+                    error: "BET_LEG_NOT_FOUND".to_string(),
+                    message: Some("Bet leg not found.".to_string()),
+                });
+            }
+
+            tracing::error!("Failed to update bet leg: {error}");
+
+            AppError::Internal(ErrorDetails {
+                error: "DATABASE_ERROR".to_string(),
+                message: Some("Unable to update bet leg.".to_string()),
+            })
+        })?;
+
+    Ok(leg)
 }
 
 // ------------
@@ -176,6 +233,27 @@ async fn validate_tipper(
         return Err(AppError::BadRequest(ErrorDetails {
             error: "INVALID_TIPPER".to_string(),
             message: Some("Invalid tipper.".to_string()),
+        }));
+    }
+
+    Ok(())
+}
+
+async fn validate_category(
+    db: &PgPool,
+    user_id: i64,
+    category_id: Option<i64>,
+) -> Result<(), AppError> {
+    let Some(category_id) = category_id else {
+        return Ok(());
+    };
+
+    let categories = find_user_categories(db, user_id).await?;
+
+    if !categories.iter().any(|category| category.id == category_id) {
+        return Err(AppError::BadRequest(ErrorDetails {
+            error: "INVALID_CATEGORY".to_string(),
+            message: Some("Invalid category.".to_string()),
         }));
     }
 

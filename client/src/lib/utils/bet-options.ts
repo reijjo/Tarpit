@@ -20,7 +20,7 @@ export const BET_TYPE_LABELS: Record<BetType, string> = {
   handicap: "Handicap",
   over: "Over",
   under: "Under",
-  bet_builder: "BetBuilder",
+  bet_builder: "Bet Builder",
   btts: "Both teams to score",
   other: "Other",
   player_props: "Player Props",

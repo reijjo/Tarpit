@@ -1,6 +1,7 @@
+import styles from "../AddBetForm.module.css";
+
 import { useEffect, useRef, useState } from "react";
 
-import styles from "../AddBetForm.module.css";
 import Notification from "@/components/ui/notification/Notification";
 import { AddBetState } from "@/lib/forms/addbet-state";
 import { AddBetTeams, BetType } from "@/lib/types/bets";
@@ -115,7 +116,7 @@ export default function BetLegsForm({
         type={betType}
         home={teams.homeTeam}
         away={teams.awayTeam}
-        initialSelection={currentLeg.selections[0]?.selection ?? ""}
+        initialSelections={currentLeg.selections}
         initialLivebet={currentLeg.livebet}
         inputError={state.errors.selections}
       />

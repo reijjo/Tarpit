@@ -1,10 +1,9 @@
-#![allow(dead_code)]
 use sqlx::types::Decimal;
 use std::collections::HashSet;
 use validator::ValidationError;
 
 use super::enums::BetType;
-use crate::features::bets::types::BetLegRequest;
+use super::types::{BetLegRequest, BetSelection};
 
 pub fn validate_name_length(name: &str) -> Result<(), ValidationError> {
     let length = name.trim().chars().count();
@@ -29,10 +28,17 @@ pub fn validate_decimal(decimal: &Decimal) -> Result<(), ValidationError> {
 }
 
 pub fn validate_bet_leg(leg: &BetLegRequest) -> Result<(), ValidationError> {
-    let valid = if matches!(leg.bet_type, BetType::BetBuilder) {
-        leg.selections.len() >= 2
+    validate_selections(&leg.bet_type, &leg.selections)
+}
+
+pub fn validate_selections(
+    bet_type: &BetType,
+    selections: &[BetSelection],
+) -> Result<(), ValidationError> {
+    let valid = if matches!(bet_type, BetType::BetBuilder) {
+        selections.len() >= 2
     } else {
-        leg.selections.len() == 1
+        selections.len() == 1
     };
 
     if !valid {
@@ -43,7 +49,7 @@ pub fn validate_bet_leg(leg: &BetLegRequest) -> Result<(), ValidationError> {
 
     let mut ids = HashSet::new();
 
-    for selection in &leg.selections {
+    for selection in selections {
         if !ids.insert(&selection.id) {
             let mut error = ValidationError::new("DUPLICATE_SELECTION_ID");
             error.message = Some("Selections must have unique IDs".into());
