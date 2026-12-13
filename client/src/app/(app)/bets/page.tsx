@@ -7,6 +7,7 @@ import BetsHeader from "@/components/bets/BetsHeader";
 import { getCurrentUser } from "@/lib/services/auth";
 import { getBetsPageData } from "@/lib/services/bets";
 import { unwrap } from "@/lib/utils/api";
+import { calculateProfit } from "@/lib/utils/parsers";
 
 export default async function Bets() {
   const user = await getCurrentUser();
@@ -35,16 +36,41 @@ export default async function Bets() {
         <section className={styles.bets_list}>
           {[...betsByEventDate.entries()]
             .sort(([a], [b]) => b.localeCompare(a))
-            .map(([eventDate, bets]) => (
-              <div className={styles.date_group} key={eventDate}>
-                <p className={styles.event_date}>
-                  {eventDate ? eventDate.split("-").reverse().join("/") : ""}
-                </p>
-                {bets.map((bet) => (
-                  <BetCard key={bet.id} bet={bet} betOptions={betOptions} />
-                ))}
-              </div>
-            ))}
+            .map(([eventDate, bets]) => {
+              const profit = bets.reduce(
+                (total, bet) =>
+                  total +
+                  parseFloat(
+                    calculateProfit(bet.stake, bet.finalOdds, bet.status),
+                  ),
+                0,
+              );
+
+              const totalStaked = bets.reduce(
+                (sum, bet) => sum + Number(bet.stake),
+                0,
+              );
+
+              return (
+                <div className={styles.date_group} key={eventDate}>
+                  <div className={styles.event_date}>
+                    <p>
+                      {eventDate
+                        ? eventDate.split("-").reverse().join("/")
+                        : ""}
+                    </p>
+                    <p>Total {totalStaked}u</p>
+                    <p>
+                      {profit > 0 ? "+" : ""}
+                      {profit.toFixed(2)}u
+                    </p>
+                  </div>
+                  {bets.map((bet) => (
+                    <BetCard key={bet.id} bet={bet} betOptions={betOptions} />
+                  ))}
+                </div>
+              );
+            })}
         </section>
       )}
     </main>

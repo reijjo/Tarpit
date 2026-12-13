@@ -2,6 +2,8 @@
 
 import { useState } from "react";
 
+import { useRouter } from "next/navigation";
+
 import { updateBet } from "@/lib/actions/bets/bets";
 import type { Bet, BetOptions, BetStatus } from "@/lib/types/bets";
 
@@ -19,6 +21,8 @@ export default function BetCard({ bet, betOptions }: BetCardProps) {
   const statusStyle =
     status === "half_won" ? "won" : status === "half_lost" ? "lost" : status;
 
+  const router = useRouter();
+
   const handleStatusChange = async (newStatus: BetStatus) => {
     const res = await updateBet(bet.id, { status: newStatus });
 
@@ -28,6 +32,7 @@ export default function BetCard({ bet, betOptions }: BetCardProps) {
     }
 
     setStatus(res.data.status);
+    router.refresh();
   };
 
   return (

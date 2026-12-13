@@ -7,6 +7,7 @@ import { ChevronUp } from "lucide-react";
 import StatusDropdown from "@/components/bets/status-dropdown/StatusDropdown";
 import { BET_STATUSES } from "@/lib/types/bets";
 import type { BetStatus, FinalType } from "@/lib/types/bets";
+import { FINAL_TYPE_LABELS } from "@/lib/utils/bet-options";
 
 type TopSectionProps = {
   freebet: boolean;
@@ -28,7 +29,7 @@ export default function TopSection({
   return (
     <div className={styles.top_section}>
       <div className={styles.finaltype_freebet}>
-        <b>{finalType}</b>
+        <b>{FINAL_TYPE_LABELS[finalType]}</b>
         {freebet && <span>Freebet</span>}
       </div>
       <button className={styles.close_btn} onClick={() => onClose(false)}>

@@ -9,20 +9,16 @@ import type {
   AddResultsState,
 } from "@/lib/forms/add-results-state";
 import { AddBetState, initialAddBetState } from "@/lib/forms/addbet-state";
-import {
-  addNewBet,
-  modifyBet,
-  modifyBetLeg,
-} from "@/lib/services/bets";
+import { addNewBet, modifyBet, modifyBetLeg } from "@/lib/services/bets";
 import { ApiResponse } from "@/lib/types/api";
 import { Bet, BetType, FinalType, UpdateBetData } from "@/lib/types/bets";
+import type { BetSelection } from "@/lib/types/bets";
 import {
   betLegResultSchema,
   betLegSchema,
-  betSelectionSchema,
   betSchema,
+  betSelectionSchema,
 } from "@/lib/validations/bets";
-import type { BetSelection } from "@/lib/types/bets";
 
 export const updateBetSelectionResults = async (
   betId: number,
@@ -41,11 +37,9 @@ export const updateBetSelectionResults = async (
     return { success: false as const, error: "Invalid selection result." };
   }
 
-  const result = await modifyBetLeg(
-    betId,
-    legId,
-    { selections: parsedSelections.data },
-  );
+  const result = await modifyBetLeg(betId, legId, {
+    selections: parsedSelections.data,
+  });
 
   if (result.success) revalidatePath("/bets");
   return result;
@@ -295,6 +289,7 @@ const handleFinishIntent = async (
   }
 
   revalidatePath("/bets");
+  revalidatePath("/bets/add");
   redirect("/bets");
 };
 

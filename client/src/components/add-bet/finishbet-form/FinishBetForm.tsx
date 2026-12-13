@@ -9,9 +9,10 @@ import { ArrowLeft } from "lucide-react";
 import Button from "@/components/ui/button/Button";
 import Notification from "@/components/ui/notification/Notification";
 import { AddBetState } from "@/lib/forms/addbet-state";
+import { BetOption } from "@/lib/types/bets";
 import {
   calculateCombinedOdds,
-  getDefaultFinalType,
+  getFinalTypeFromLegs,
 } from "@/lib/utils/bet-options";
 
 import FinishInputs from "./form-sections/FinishInputs";
@@ -23,6 +24,8 @@ type FinishBetFormProps = {
   formAction: (formData: FormData) => void;
   isPending: boolean;
   username: string;
+  bookmakers: BetOption[];
+  tippers: BetOption[];
 };
 
 export default function FinishBetForm({
@@ -30,9 +33,11 @@ export default function FinishBetForm({
   formAction,
   isPending,
   username,
+  bookmakers,
+  tippers,
 }: FinishBetFormProps) {
   const { legs, betDetails } = state.values;
-  const finalType = getDefaultFinalType(legs.length);
+  const finalType = getFinalTypeFromLegs(legs);
   const combinedOdds = calculateCombinedOdds(legs);
 
   const [stake, setStake] = useState(
@@ -53,7 +58,12 @@ export default function FinishBetForm({
       <LegsList legs={legs} finalType={finalType} details={betDetails} />
       <hr />
 
-      <FinishInputs details={betDetails} formState={state} />
+      <FinishInputs
+        details={betDetails}
+        formState={state}
+        bookmakers={bookmakers}
+        tippers={tippers}
+      />
       <hr />
 
       <PayoutRow

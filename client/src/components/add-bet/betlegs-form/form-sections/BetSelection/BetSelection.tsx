@@ -5,12 +5,17 @@ import { useState } from "react";
 
 import Checkbox from "@/components/ui/inputs/Checkbox";
 import TextInput from "@/components/ui/inputs/TextInput";
-import type { BetSelection as BetSelectionValue, BetType } from "@/lib/types/bets";
+import type {
+  BetSelection as BetSelectionValue,
+  BetType,
+} from "@/lib/types/bets";
 import { parseSelection, resolveSelectedOption } from "@/lib/utils/parsers";
 
 import BetBuilder from "./SelectionSections/BetBuilder";
+import Handicap from "./SelectionSections/Handicap";
 import Moneyline from "./SelectionSections/Moneyline";
 import ThreeWay from "./SelectionSections/ThreeWay";
+import Total from "./SelectionSections/Total";
 
 type BetSelectionProps = {
   type: BetType;
@@ -67,6 +72,26 @@ export default function BetSelection({
             away={away}
             selected={selected}
             onSelect={setSelected}
+          />
+        );
+
+      case "over":
+        return (
+          <Total market="Over" selected={selected} setSelected={setSelected} />
+        );
+
+      case "under":
+        return (
+          <Total market="Under" selected={selected} setSelected={setSelected} />
+        );
+
+      case "handicap":
+        return (
+          <Handicap
+            home={home}
+            away={away}
+            selected={selected}
+            setSelected={setSelected}
           />
         );
 

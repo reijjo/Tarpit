@@ -2,10 +2,11 @@ import styles from "./BetLegInputs.module.css";
 
 import { ChangeEvent, Dispatch, SetStateAction } from "react";
 
+import Datalist from "@/components/ui/inputs/Datalist";
 import Select from "@/components/ui/inputs/Select";
 import TextInput from "@/components/ui/inputs/TextInput";
 import { AddBetLegValues, AddBetState } from "@/lib/forms/addbet-state";
-import { AddBetTeams, BetType } from "@/lib/types/bets";
+import { AddBetTeams, BetOption, BetType } from "@/lib/types/bets";
 import { BET_TYPE_OPTIONS } from "@/lib/utils/bet-options";
 
 type BetLegInputsProps = {
@@ -14,6 +15,7 @@ type BetLegInputsProps = {
   type: BetType;
   setType: Dispatch<SetStateAction<BetType>>;
   setTeams: Dispatch<SetStateAction<AddBetTeams>>;
+  categories: BetOption[];
 };
 
 export default function BetLegInputs({
@@ -22,6 +24,7 @@ export default function BetLegInputs({
   type,
   setType,
   setTeams,
+  categories,
 }: BetLegInputsProps) {
   const today = new Date().toLocaleDateString("sv-SE");
 
@@ -56,9 +59,10 @@ export default function BetLegInputs({
       </div>
 
       <div className={styles.type_date_fields}>
-        <TextInput
+        <Datalist
           label="Sport/League"
           inputSize="sm"
+          suggestions={categories.map((category) => category.name)}
           placeholder="e.g. NHL, NBA, Premier League"
           name="category"
           defaultValue={currentLeg.category}
@@ -84,6 +88,7 @@ export default function BetLegInputs({
           isOptional={false}
           required
           type="number"
+          inputMode="decimal"
           step={0.01}
           min={1}
           placeholder="1.91"

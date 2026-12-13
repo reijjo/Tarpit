@@ -5,6 +5,7 @@ import {
   BetOptions,
   BetSelection,
   UpdateBetData,
+  UserTipSportBookmaker,
 } from "@/lib/types/bets";
 
 import { getSessionHeaders } from "../utils/session";
@@ -194,6 +195,41 @@ export const modifyBetLeg = async (
     return {
       success: false,
       error: "Something went wrong while updating the bet leg.",
+    };
+  }
+};
+
+// ------------
+// User tippers/categories/bookmakers
+// ------------
+export const getUserTipSportBookmaker = async (
+  route: "categories" | "bookmakers" | "tippers",
+): Promise<ApiResponse<UserTipSportBookmaker[]>> => {
+  try {
+    const response = await fetch(
+      `${process.env.NEXT_PUBLIC_API_URL}${BETS_API_URL}/${route}`,
+      {
+        headers: {
+          ...(await getSessionHeaders()),
+          "Content-Type": "application/json",
+        },
+      },
+    );
+
+    const result: ApiResponse<UserTipSportBookmaker[]> = await response.json();
+    if (!response.ok) {
+      return {
+        success: false,
+        error: result.message || "Please try again.",
+      };
+    }
+
+    return result;
+  } catch (error) {
+    console.error("Error getting tip/sport/bookmaker: ", error);
+    return {
+      success: false,
+      error: "Ooops, please try again.",
     };
   }
 };

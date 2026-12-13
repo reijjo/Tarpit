@@ -4,6 +4,8 @@ import { redirect } from "next/navigation";
 
 import AddBetForm from "@/components/add-bet/AddBetForm";
 import { getCurrentUser } from "@/lib/services/auth";
+import { getBetOptions } from "@/lib/services/bets";
+import { unwrap } from "@/lib/utils/api";
 
 export default async function AddBet() {
   const user = await getCurrentUser();
@@ -11,6 +13,8 @@ export default async function AddBet() {
   if (!user) {
     redirect("/login");
   }
+
+  const options = unwrap(await getBetOptions());
 
   return (
     <main className={`${styles.add_bet_page} add_bet_page`}>
@@ -22,7 +26,7 @@ export default async function AddBet() {
             actually tell you something.
           </p>
         </section>
-        <AddBetForm username={user.username} />
+        <AddBetForm username={user.username} options={options} />
       </div>
     </main>
   );

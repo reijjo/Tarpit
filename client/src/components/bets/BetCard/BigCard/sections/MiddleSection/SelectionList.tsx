@@ -6,6 +6,7 @@ import StatusDropdown from "@/components/bets/status-dropdown/StatusDropdown";
 import Notification from "@/components/ui/notification/Notification";
 import { updateBetSelectionResults } from "@/lib/actions/bets/bets";
 import type { BetLeg, BetStatus } from "@/lib/types/bets";
+import { formatStoredSelection } from "@/lib/utils/parsers";
 
 type SelectionListProps = {
   pick: BetLeg;
@@ -56,9 +57,9 @@ export default function SelectionList({ pick }: SelectionListProps) {
             <span className={styles.selection_text}>
               <span
                 className={styles.selection_label}
-                title={selection.selection}
+                title={formatStoredSelection(pick.betType, selection.selection)}
               >
-                {selection.selection}
+                {formatStoredSelection(pick.betType, selection.selection)}
               </span>
             </span>
 

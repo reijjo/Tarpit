@@ -42,6 +42,7 @@ export default function StatusDropdown({
         </span>
       )}
       <select
+        name="status"
         aria-label={label}
         value={value}
         disabled={disabled}

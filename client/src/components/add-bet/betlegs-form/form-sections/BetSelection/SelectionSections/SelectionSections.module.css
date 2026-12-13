@@ -7,6 +7,32 @@
   }
 }
 
+.with_input {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.quick_buttons {
+  display: grid;
+  white-space: nowrap;
+  grid-template-columns: repeat(4, 1fr);
+  font-size: var(--text-sm);
+  gap: 1rem;
+
+  @media (width <= 600px) {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+.quick_handicap {
+  grid-template-columns: repeat(2, 1fr);
+
+  @media (width <= 600px) {
+    grid-template-columns: 1fr;
+  }
+}
+
 .add_button {
   border: none;
   background-color: transparent;

@@ -52,6 +52,11 @@ export type AddBetTeams = {
 
 export type UpdateBetData = Partial<Omit<Bet, "id" | "userId">>;
 
+export type UserTipSportBookmaker = {
+  id: number;
+  name: string;
+};
+
 // -----------
 // Union types
 // -----------
@@ -73,6 +78,7 @@ export const FINAL_TYPES = [
   "4_fold",
   "parlay_5_plus",
   "multiple_correct_scores",
+  "bet_builder",
 ] as const;
 
 export type FinalType = (typeof FINAL_TYPES)[number];
