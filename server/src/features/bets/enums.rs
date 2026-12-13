@@ -45,4 +45,5 @@ pub enum FinalType {
     #[sqlx(rename = "parlay_5_plus")]
     Parlay5Plus,
     MultipleCorrectScores,
+    BetBuilder,
 }

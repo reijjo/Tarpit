@@ -3,6 +3,7 @@ import styles from "./AddedLegsList.module.css";
 import { Pencil, Trash2 } from "lucide-react";
 
 import { AddedLeg } from "@/lib/forms/addbet-state";
+import { formatStoredSelection } from "@/lib/utils/parsers";
 
 type AddedLegsListProps = {
   legs: AddedLeg[];
@@ -11,7 +12,9 @@ type AddedLegsListProps = {
 
 export default function AddedLegsList({ legs, modify }: AddedLegsListProps) {
   const legSelections = (leg: AddedLeg) => {
-    const selections = leg.selections.map((s) => s.selection);
+    const selections = leg.selections.map((s) =>
+      formatStoredSelection(leg.betType, s.selection),
+    );
     const parsed = selections.join(", ");
     return parsed;
   };

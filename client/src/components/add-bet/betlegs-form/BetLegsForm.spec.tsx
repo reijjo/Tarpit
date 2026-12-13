@@ -34,6 +34,7 @@ describe("BetLegsForm", () => {
         state={stateWithLeg}
         formAction={() => {}}
         isPending={false}
+        categories={[]}
       />,
     );
 
@@ -47,6 +48,7 @@ describe("BetLegsForm", () => {
         state={initialAddBetState}
         formAction={() => {}}
         isPending={false}
+        categories={[]}
       />,
     );
 
@@ -82,6 +84,7 @@ describe("BetLegsForm", () => {
         state={stateWithLeg}
         formAction={() => {}}
         isPending={false}
+        categories={[]}
       />,
     );
 

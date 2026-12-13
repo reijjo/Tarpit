@@ -12,6 +12,79 @@ async function addValidLeg(page: Page, homeTeam = "HJK") {
   await page.getByRole("button", { name: "Continue" }).click();
 }
 
+type TestBetType = "bet_builder" | "moneyline" | "correct_score";
+
+async function addLeg(
+  page: Page,
+  betType: TestBetType,
+  homeTeam: string,
+  addAnotherLeg: boolean,
+) {
+  await page.getByLabel("Home Team").fill(homeTeam);
+  await page.getByLabel("Away Team").fill("KuPS");
+  await page.getByLabel("Sport/League").fill("Veikkausliiga");
+  await page.getByLabel("bet type").selectOption(betType);
+  await page.getByLabel("Odds").fill("2.5");
+
+  if (betType === "bet_builder") {
+    const selectionDraft = page.getByPlaceholder("e.g LeBron 20+ points");
+    await selectionDraft.fill(`${homeTeam} to win`);
+    await page.getByRole("button", { name: "Add", exact: true }).click();
+    await selectionDraft.fill("Over 2.5 goals");
+    await page.getByRole("button", { name: "Add", exact: true }).click();
+  } else if (betType === "moneyline") {
+    await page.getByText(`${homeTeam} ML`, { exact: true }).click();
+  } else {
+    await page.getByLabel("Selection").fill("2-1");
+  }
+
+  await page
+    .getByRole("button", {
+      name: addAnotherLeg ? "Add another leg" : "Continue",
+    })
+    .click();
+
+  if (addAnotherLeg) {
+    await expect(page.getByText("Added legs", { exact: true })).toBeVisible();
+  } else {
+    await expect(
+      page.getByRole("heading", { name: "Finish Bet" }),
+    ).toBeVisible();
+  }
+}
+
+async function createBetAndCheckType(
+  page: Page,
+  legs: TestBetType[],
+  finalTypeLabel: string,
+  matchingCardsAfterSave: number,
+) {
+  await page.goto("/bets/add");
+
+  for (const [index, betType] of legs.entries()) {
+    await addLeg(
+      page,
+      betType,
+      `Team ${index + 1}`,
+      index < legs.length - 1,
+    );
+  }
+
+  await expect(
+    page.getByRole("heading", { name: finalTypeLabel, exact: true }),
+  ).toBeVisible();
+  await page.getByLabel("Bookmaker").fill("Veikkaus");
+  await page
+    .getByRole("spinbutton", { name: "Add units (e.g. 1.5)" })
+    .fill("10");
+  await page.getByRole("button", { name: "Add Bet" }).click();
+
+  await expect(page).toHaveURL(/\/bets$/);
+  await expect(
+    page.getByText(finalTypeLabel, { exact: true }),
+  ).toHaveCount(matchingCardsAfterSave);
+}
+
 test.describe("Add bet form", () => {
   test.describe.configure({ mode: "serial" });
 
@@ -37,7 +110,9 @@ test.describe("Add bet form", () => {
     await addValidLeg(page);
 
     await page.getByLabel("Bookmaker").fill("A");
-    await page.getByLabel("Stake").fill("10");
+    await page
+      .getByRole("spinbutton", { name: "Add units (e.g. 1.5)" })
+      .fill("10");
     await page.getByRole("button", { name: "Add Bet" }).click();
 
     await expect(
@@ -55,7 +130,9 @@ test.describe("Add bet form", () => {
     await page.context().clearCookies();
 
     await page.getByLabel("Bookmaker").fill("Veikkaus");
-    await page.getByLabel("Stake").fill("10");
+    await page
+      .getByRole("spinbutton", { name: "Add units (e.g. 1.5)" })
+      .fill("10");
     await page.getByRole("button", { name: "Add Bet" }).click();
 
     await expect(
@@ -71,7 +148,9 @@ test.describe("Add bet form", () => {
     await addValidLeg(page);
 
     await page.getByLabel("Bookmaker").fill("Veikkaus");
-    await page.getByLabel("Stake").fill("10");
+    await page
+      .getByRole("spinbutton", { name: "Add units (e.g. 1.5)" })
+      .fill("10");
     await page.getByRole("button", { name: "Add Bet" }).click();
 
     await expect(page).toHaveURL(/\/bets$/);
@@ -93,7 +172,9 @@ test.describe("Add bet form", () => {
     await page.getByRole("button", { name: "Continue" }).click();
 
     await page.getByLabel("Bookmaker").fill("Veikkaus");
-    await page.getByLabel("Stake").fill("10");
+    await page
+      .getByRole("spinbutton", { name: "Add units (e.g. 1.5)" })
+      .fill("10");
     await page.getByRole("button", { name: "Add Bet" }).click();
 
     await expect(page).toHaveURL(/\/bets$/);
@@ -106,5 +187,35 @@ test.describe("Add bet form", () => {
     await expect(
       page.getByText("Over 2.5 goals", { exact: true }),
     ).toBeVisible();
+  });
+
+  test("shows final types for Bet Builder and Correct Score combinations", async ({
+    page,
+  }) => {
+    await createBetAndCheckType(
+      page,
+      ["bet_builder", "bet_builder"],
+      "Bet Builder",
+      1,
+    );
+    await createBetAndCheckType(
+      page,
+      ["bet_builder", "moneyline"],
+      "Double",
+      1,
+    );
+    await createBetAndCheckType(page, ["moneyline"], "Single", 1);
+    await createBetAndCheckType(
+      page,
+      ["correct_score"],
+      "Single",
+      2,
+    );
+    await createBetAndCheckType(
+      page,
+      ["correct_score", "correct_score"],
+      "Multi-score",
+      1,
+    );
   });
 });

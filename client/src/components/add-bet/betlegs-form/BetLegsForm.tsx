@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 
 import Notification from "@/components/ui/notification/Notification";
 import { AddBetState } from "@/lib/forms/addbet-state";
-import { AddBetTeams, BetType } from "@/lib/types/bets";
+import { AddBetTeams, BetOption, BetType } from "@/lib/types/bets";
 
 import AddLegButtons from "./form-sections/AddLegButtons";
 import AddedLegsList from "./form-sections/AddedLegsList";
@@ -15,6 +15,7 @@ type BetLegsFormProps = {
   state: AddBetState;
   formAction: (formData: FormData) => void;
   isPending: boolean;
+  categories: BetOption[];
 };
 
 const initialTeams: AddBetTeams = {
@@ -26,6 +27,7 @@ export default function BetLegsForm({
   state,
   formAction,
   isPending,
+  categories,
 }: BetLegsFormProps) {
   const [betType, setBetType] = useState<BetType>("moneyline");
   const [teams, setTeams] = useState<AddBetTeams>(initialTeams);
@@ -35,6 +37,7 @@ export default function BetLegsForm({
     state.notificationId,
   );
 
+  // Returns to normal workflow after modifying a bet leg
   const exitEditMode = () => {
     setEditLegId(null);
     setEditFailed(false);
@@ -42,6 +45,7 @@ export default function BetLegsForm({
     setTeams(initialTeams);
   };
 
+  // This helps that the notification timer doesnt get messed up
   if (state.notificationId !== prevNotificationId) {
     setPrevNotificationId(state.notificationId);
 
@@ -107,6 +111,7 @@ export default function BetLegsForm({
         type={betType}
         setType={setBetType}
         setTeams={setTeams}
+        categories={categories}
       />
 
       <hr />

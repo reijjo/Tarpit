@@ -38,19 +38,35 @@ export const FINAL_TYPE_LABELS: Record<FinalType, string> = {
   treble: "Treble",
   "4_fold": "4-Fold",
   parlay_5_plus: "Parlay (5+)",
-  multiple_correct_scores: "Multiple Correct Scores",
+  multiple_correct_scores: "Multi-score",
+  bet_builder: "Bet Builder",
 };
 
 export const FINAL_TYPE_OPTIONS = (
   Object.entries(FINAL_TYPE_LABELS) as [FinalType, string][]
 ).map(([value, label]) => ({ value, label }));
 
-/** Returns the default final bet type based on the number of legs. */
-export const getDefaultFinalType = (legCount: number): FinalType => {
-  if (legCount <= 1) return "single";
-  if (legCount === 2) return "double";
-  if (legCount === 3) return "treble";
-  if (legCount === 4) return "4_fold";
+/** Derives the final bet type from the legs, falling back to leg count. */
+export const getFinalTypeFromLegs = (
+  legs: readonly Pick<AddedLeg, "betType">[],
+): FinalType => {
+  if (legs.length === 0) return "single";
+
+  if (legs.every((leg) => leg.betType === "bet_builder")) {
+    return "bet_builder";
+  }
+
+  if (
+    legs.length > 1 &&
+    legs.every((leg) => leg.betType === "correct_score")
+  ) {
+    return "multiple_correct_scores";
+  }
+
+  if (legs.length === 1) return "single";
+  if (legs.length === 2) return "double";
+  if (legs.length === 3) return "treble";
+  if (legs.length === 4) return "4_fold";
   return "parlay_5_plus";
 };
 

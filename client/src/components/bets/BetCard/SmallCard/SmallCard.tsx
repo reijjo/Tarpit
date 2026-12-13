@@ -5,12 +5,15 @@ import { Fragment } from "react";
 import StatusDropdown from "@/components/bets/status-dropdown/StatusDropdown";
 import { BET_STATUSES } from "@/lib/types/bets";
 import type { BetLeg, BetStatus } from "@/lib/types/bets";
-import { calculateProfit } from "@/lib/utils/parsers";
+import {
+  FINAL_TYPE_LABELS,
+  getFinalTypeFromLegs,
+} from "@/lib/utils/bet-options";
+import { calculateProfit, formatStoredSelection } from "@/lib/utils/parsers";
 
 type SmallCardProps = {
   stake: number;
   legs: BetLeg[];
-
   onOpen: () => void;
   onStatusChange: (status: BetStatus) => void;
   odds: number;
@@ -28,7 +31,9 @@ const SINGLE_LINE_TYPES = new Set([
 ]);
 
 const formatLeg = (leg: BetLeg): string => {
-  const selections = leg.selections.map((s) => s.selection).join(", ");
+  const selections = leg.selections
+    .map((s) => formatStoredSelection(leg.betType, s.selection))
+    .join(", ");
 
   return SINGLE_LINE_TYPES.has(leg.betType)
     ? selections
@@ -44,12 +49,18 @@ export default function SmallCard({
   odds,
   statusStyle,
 }: SmallCardProps) {
+  const finalType = getFinalTypeFromLegs(legs);
+  const finalTypeLabel =
+    finalType === "parlay_5_plus" ? "5+ Parlay" : FINAL_TYPE_LABELS[finalType];
+
   return (
     <div className={`${styles.small_card} ${styles[statusStyle]}`}>
       <div className={styles.small_card_content}>
         <button type="button" className={styles.open_button} onClick={onOpen}>
-          <h2 className="font-nums">{stake}u</h2>
-          {/* <p className={styles.parsed_bet}>{parseBet(legs)}</p> */}
+          <h2 className="font-nums">
+            <span className="font-nums">{Number(stake)}u</span>{" "}
+            <span className={styles.final_type}>{finalTypeLabel}</span>
+          </h2>
           <span className={styles.parsed_bet}>
             {legs.map((leg, i) => (
               <Fragment key={leg.id}>

@@ -23,7 +23,7 @@
     color: inherit;
     font: inherit;
     cursor: pointer;
-    padding: 0.25rem 2rem 0.25rem 0.75rem;
+    padding: 0.25rem 1.25rem 0.25rem 0.75rem;
     text-transform: capitalize;
   }
 
@@ -71,7 +71,7 @@
   --dropdown-bg: var(--selection-bg);
 
   & select {
-    padding-block: 0.125rem;
+    padding: 0.125rem 1.75rem 0.125rem 0.75rem;
   }
 }
 

@@ -1,0 +1,37 @@
+.input_wrapper {
+  position: relative;
+  display: flex;
+}
+
+.input_wrapper input {
+  width: 100%;
+}
+
+.list {
+  position: absolute;
+  z-index: 10;
+  top: 100%;
+  left: 0;
+  right: 0;
+  max-height: 15rem;
+  overflow-y: auto;
+  margin: 0.25rem 0 0;
+  padding: 0.25rem;
+  list-style: none;
+  background: white;
+  color: var(--text-dark);
+  border: 2px solid var(--primary-xdark);
+  border-radius: var(--radius-md);
+  text-transform: capitalize;
+}
+
+.option {
+  padding: 0.5rem;
+  cursor: pointer;
+  border-radius: var(--radius-md);
+}
+
+.option:hover,
+.option[aria-selected="true"] {
+  background: var(--primary-xlight);
+}

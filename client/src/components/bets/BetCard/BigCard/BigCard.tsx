@@ -1,7 +1,10 @@
 import styles from "./BigCard.module.css";
 
 import type { Bet, BetOptions, BetStatus } from "@/lib/types/bets";
-import { getOptionName } from "@/lib/utils/bet-options";
+import {
+  getFinalTypeFromLegs,
+  getOptionName,
+} from "@/lib/utils/bet-options";
 import { calculateProfit } from "@/lib/utils/parsers";
 
 import BottomSection from "./sections/BottomSection";
@@ -32,7 +35,7 @@ export default function BigCard({
     <div className={`${styles.big_card} ${styles[statusStyle]}`}>
       <TopSection
         freebet={bet.freebet}
-        finalType={bet.finalType}
+        finalType={getFinalTypeFromLegs(bet.legs)}
         status={status}
         selectedLabel={
           status === "pending"

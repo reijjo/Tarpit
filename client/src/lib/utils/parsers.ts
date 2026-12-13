@@ -69,9 +69,30 @@ export const parseSelection = (
       if (selected === "away") return awayTeam;
       if (selected === "draw") return `${homeTeam}/${awayTeam} Draw`;
       return selected;
+    case "over":
+      return `${homeTeam}/${awayTeam} Over ${selected.replace(/^o/i, "")}`;
+    case "under":
+      return `${homeTeam}/${awayTeam} Under ${selected.replace(/^u/i, "")}`;
     default:
       return selected;
   }
+};
+
+export const formatStoredSelection = (
+  type: BetType,
+  selection: string,
+): string => {
+  if (type === "over") {
+    if (/^over\s/i.test(selection)) return selection;
+    return `Over ${selection.replace(/^o/i, "")}`;
+  }
+
+  if (type === "under") {
+    if (/^under\s/i.test(selection)) return selection;
+    return `Under ${selection.replace(/^u/i, "")}`;
+  }
+
+  return selection;
 };
 
 export const resolveSelectedOption = (
@@ -95,7 +116,29 @@ export const resolveSelectedOption = (
       if (selection === awayTeam) return "away";
       if (selection === `${homeTeam}/${awayTeam} Draw`) return "draw";
       return "";
+    case "over":
+      if (/^over\s/i.test(selection)) {
+        return selection.replace(/^over\s+/i, "");
+      }
+      return selection.toLowerCase().startsWith("o")
+        ? selection.slice(1)
+        : selection;
+    case "under":
+      if (/^under\s/i.test(selection)) {
+        return selection.replace(/^under\s+/i, "");
+      }
+      return selection.toLowerCase().startsWith("u")
+        ? selection.slice(1)
+        : selection;
     default:
       return selection;
   }
+};
+
+export const parseLeague = (name: string): string => {
+  if (name === "nba" || name === "nhl" || name === "nfl") {
+    return name.toUpperCase();
+  }
+
+  return name;
 };
