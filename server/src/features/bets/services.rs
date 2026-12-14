@@ -53,6 +53,29 @@ pub async fn update_user_bet(
     validate_bookmaker(db, user_id, data.bookmaker_id.flatten()).await?;
     validate_tipper(db, user_id, data.tipper_id.flatten()).await?;
 
+    if let Some(legs) = &data.legs {
+        let existing_legs = find_user_bet_legs(db, user_id).await?;
+
+        for leg in legs {
+            validate_score(&leg.data)?;
+            validate_category(db, user_id, leg.data.category_id).await?;
+
+            if leg.data.bet_type.is_some() || leg.data.selections.is_some() {
+                let existing_leg = existing_legs
+                    .iter()
+                    .find(|l| l.id == leg.id && l.bet_id == bet_id)
+                    .ok_or_else(|| {
+                        AppError::NotFound(ErrorDetails {
+                            error: "BET_LEG_NOT_FOUND".to_string(),
+                            message: Some("Bet leg not found.".to_string()),
+                        })
+                    })?;
+
+                validate_leg_selections(existing_leg, &leg.data)?;
+            }
+        }
+    }
+
     let bet = update_bet(db, user_id, bet_id, data)
         .await
         .map_err(|error| {
@@ -81,6 +104,7 @@ pub async fn update_user_bet_leg(
     leg_id: i64,
     data: &UpdateBetLegRequest,
 ) -> Result<BetLeg, AppError> {
+    validate_score(data)?;
     validate_category(db, user_id, data.category_id).await?;
 
     if data.bet_type.is_some() || data.selections.is_some() {
@@ -96,15 +120,7 @@ pub async fn update_user_bet_leg(
                 })
             })?;
 
-        let bet_type = data.bet_type.as_ref().unwrap_or(&leg.bet_type);
-        let selections = data.selections.as_ref().unwrap_or(&leg.selections);
-
-        validate_selections(bet_type, selections).map_err(|error| {
-            AppError::BadRequest(ErrorDetails {
-                error: error.code.to_string(),
-                message: error.message.map(|message| message.into_owned()),
-            })
-        })?;
+        validate_leg_selections(leg, data)?;
     }
 
     let leg = update_bet_leg(db, user_id, bet_id, leg_id, data)
@@ -258,4 +274,29 @@ async fn validate_category(
     }
 
     Ok(())
+}
+
+fn validate_score(data: &UpdateBetLegRequest) -> Result<(), AppError> {
+    if data.home_result.is_some() != data.away_result.is_some()
+        || data.home_result.flatten().is_some() != data.away_result.flatten().is_some()
+    {
+        return Err(AppError::BadRequest(ErrorDetails {
+            error: "INVALID_SCORE".to_string(),
+            message: Some("Both results or no results at all, thanks.".to_string()),
+        }));
+    }
+
+    Ok(())
+}
+
+fn validate_leg_selections(leg: &BetLeg, data: &UpdateBetLegRequest) -> Result<(), AppError> {
+    let bet_type = data.bet_type.as_ref().unwrap_or(&leg.bet_type);
+    let selections = data.selections.as_ref().unwrap_or(&leg.selections);
+
+    validate_selections(bet_type, selections).map_err(|error| {
+        AppError::BadRequest(ErrorDetails {
+            error: error.code.to_string(),
+            message: error.message.map(|message| message.into_owned()),
+        })
+    })
 }

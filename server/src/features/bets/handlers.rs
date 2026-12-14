@@ -7,7 +7,7 @@ use axum::{
 use tower_sessions::Session;
 
 use crate::{
-    errors::{AppError, ErrorDetails},
+    errors::AppError,
     features::bets::services::get_user_bets,
     state::AppState,
     types::api_response::ApiResponse,
@@ -105,15 +105,6 @@ pub async fn update_bet_leg(
 
     let data = parse_json(payload)?;
     validate_payload(&data, "Invalid bet leg data.")?;
-
-    if data.home_result.is_some() != data.away_result.is_some()
-        || data.home_result.flatten().is_some() != data.away_result.flatten().is_some()
-    {
-        return Err(AppError::BadRequest(ErrorDetails {
-            error: "INVALID_SCORE".to_string(),
-            message: Some("Both results or no results at all, thanks.".to_string()),
-        }));
-    }
 
     let leg = update_user_bet_leg(&state.db, user_id, bet_id, leg_id, &data).await?;
 

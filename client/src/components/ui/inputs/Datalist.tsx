@@ -21,6 +21,12 @@ type DatalistProps = {
   "value" | "defaultValue" | "onChange" | "list"
 >;
 
+function formatSuggestion(value: string) {
+  return parseLeague(value).replace(/(^|\s)\p{L}/gu, (start) =>
+    start.toUpperCase(),
+  );
+}
+
 export default function Datalist({
   label,
   isOptional = true,
@@ -56,7 +62,7 @@ export default function Datalist({
     setActive(-1);
   }
   function select(next: string) {
-    updateValue(next);
+    updateValue(formatSuggestion(next));
     setOpen(false);
   }
 
@@ -131,7 +137,7 @@ export default function Datalist({
                 onMouseDown={(event) => event.preventDefault()}
                 onClick={() => select(item)}
               >
-                {parseLeague(item)}
+                {formatSuggestion(item)}
               </li>
             ))}
           </ul>

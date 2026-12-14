@@ -74,11 +74,6 @@ pub struct UpdateBetRequest {
     #[validate(custom(function = "validate_decimal"))]
     pub stake: Option<Decimal>,
 
-    #[validate(custom(function = "validate_decimal"))]
-    pub final_odds: Option<Decimal>,
-
-    pub final_type: Option<FinalType>,
-
     #[serde(default, with = "serde_with::rust::double_option")]
     pub bookmaker_id: Option<Option<i64>>,
 
@@ -92,6 +87,9 @@ pub struct UpdateBetRequest {
     pub notes: Option<Option<String>>,
 
     pub freebet: Option<bool>,
+
+    #[validate(nested)]
+    pub legs: Option<Vec<BetLegUpdate>>,
 }
 
 // -------------------
@@ -198,6 +196,15 @@ pub struct BetLegRequest {
     #[validate(range(min = 0, code = "INVALID_AWAY_RESULT", message = "Can't be negative"))]
     pub away_result: Option<i32>,
     pub result: Option<BetStatus>,
+}
+
+#[derive(Debug, Deserialize, Validate)]
+pub struct BetLegUpdate {
+    pub id: i64,
+
+    #[serde(flatten)]
+    #[validate(nested)]
+    pub data: UpdateBetLegRequest,
 }
 
 // -------------------

@@ -37,7 +37,7 @@ export const FINAL_TYPE_LABELS: Record<FinalType, string> = {
   double: "Double",
   treble: "Treble",
   "4_fold": "4-Fold",
-  parlay_5_plus: "Parlay (5+)",
+  parlay_5_plus: "5+ Parlay",
   multiple_correct_scores: "Multi-score",
   bet_builder: "Bet Builder",
 };
@@ -56,10 +56,7 @@ export const getFinalTypeFromLegs = (
     return "bet_builder";
   }
 
-  if (
-    legs.length > 1 &&
-    legs.every((leg) => leg.betType === "correct_score")
-  ) {
+  if (legs.length > 1 && legs.every((leg) => leg.betType === "correct_score")) {
     return "multiple_correct_scores";
   }
 

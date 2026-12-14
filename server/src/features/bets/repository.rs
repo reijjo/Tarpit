@@ -1,6 +1,7 @@
-use super::enums::BetStatus;
+use super::enums::{BetStatus, BetType, FinalType};
 use super::types::{Bet, BetLeg, BetLegRequest, BetRequest, UpdateBetLegRequest, UpdateBetRequest};
-use sqlx::types::Json;
+use rust_decimal::RoundingStrategy;
+use sqlx::types::{Decimal, Json};
 use sqlx::{PgPool, Postgres, Transaction};
 
 // ------------
@@ -136,26 +137,24 @@ pub async fn update_bet(
     bet_id: i64,
     data: &UpdateBetRequest,
 ) -> Result<Bet, sqlx::Error> {
+    let mut tx = db.begin().await?;
+
     let mut bet = sqlx::query_as::<_, Bet>(
         "UPDATE bets
-        SET
-            stake = COALESCE($3, stake),
-            final_odds = COALESCE($4, final_odds),
-            final_type = COALESCE($5, final_type),
-            bookmaker_id = CASE WHEN $6 THEN $7 ELSE bookmaker_id END,
-            tipper_id = CASE WHEN $8 THEN $9 ELSE tipper_id END,
-            status = COALESCE($10, status),
-            notes = CASE WHEN $11 THEN $12 ELSE notes END,
-            freebet = COALESCE($13, freebet),
-            updated_at = NOW()
-        WHERE id = $1 AND user_id = $2
-        RETURNING *",
+			SET
+					stake = COALESCE($3, stake),
+					bookmaker_id = CASE WHEN $4 THEN $5 ELSE bookmaker_id END,
+					tipper_id = CASE WHEN $6 THEN $7 ELSE tipper_id END,
+					status = COALESCE($8, status),
+					notes = CASE WHEN $9 THEN $10 ELSE notes END,
+					freebet = COALESCE($11, freebet),
+					updated_at = NOW()
+			WHERE id = $1 AND user_id = $2
+			RETURNING *",
     )
     .bind(bet_id)
     .bind(user_id)
     .bind(data.stake)
-    .bind(data.final_odds)
-    .bind(&data.final_type)
     .bind(data.bookmaker_id.is_some())
     .bind(data.bookmaker_id.flatten())
     .bind(data.tipper_id.is_some())
@@ -164,20 +163,34 @@ pub async fn update_bet(
     .bind(data.notes.is_some())
     .bind(data.notes.as_ref().and_then(|notes| notes.as_deref()))
     .bind(data.freebet)
-    .fetch_one(db)
+    .fetch_one(&mut *tx)
     .await?;
 
-    bet.legs = find_user_bet_legs(db, user_id)
-        .await?
-        .into_iter()
-        .filter(|leg| leg.bet_id == bet_id)
-        .collect();
+    if let Some(legs) = &data.legs {
+        for leg in legs {
+            update_bet_leg_tx(&mut tx, user_id, bet_id, leg.id, &leg.data).await?;
+        }
+    }
+
+    bet.legs = find_bet_legs_tx(&mut tx, user_id, bet_id).await?;
+
+    if let Some(legs) = &data.legs {
+        let odds_changed = legs.iter().any(|leg| leg.data.odds.is_some());
+        let type_changed = legs.iter().any(|leg| leg.data.bet_type.is_some());
+
+        if odds_changed || type_changed {
+            (bet.final_odds, bet.final_type) =
+                update_final_odds_and_type_tx(&mut tx, user_id, bet_id, &bet.legs).await?;
+        }
+    }
+
+    tx.commit().await?;
 
     Ok(bet)
 }
 
-pub async fn update_bet_leg(
-    db: &PgPool,
+pub async fn update_bet_leg_tx(
+    tx: &mut Transaction<'_, Postgres>,
     user_id: i64,
     bet_id: i64,
     leg_id: i64,
@@ -220,6 +233,123 @@ pub async fn update_bet_leg(
     .bind(data.away_result.is_some())
     .bind(data.away_result.flatten())
     .bind(&data.result)
-    .fetch_one(db)
+    .fetch_one(&mut **tx)
     .await
+}
+
+pub async fn update_bet_leg(
+    db: &PgPool,
+    user_id: i64,
+    bet_id: i64,
+    leg_id: i64,
+    data: &UpdateBetLegRequest,
+) -> Result<BetLeg, sqlx::Error> {
+    let mut tx = db.begin().await?;
+
+    let recalculate = data.odds.is_some() || data.bet_type.is_some();
+
+    if recalculate {
+        sqlx::query(
+            "SELECT id FROM bets
+             WHERE id = $1 AND user_id = $2
+             FOR UPDATE",
+        )
+        .bind(bet_id)
+        .bind(user_id)
+        .fetch_one(&mut *tx)
+        .await?;
+    }
+
+    let leg = update_bet_leg_tx(&mut tx, user_id, bet_id, leg_id, data).await?;
+
+    if recalculate {
+        let legs = find_bet_legs_tx(&mut tx, user_id, bet_id).await?;
+
+        update_final_odds_and_type_tx(&mut tx, user_id, bet_id, &legs).await?;
+    }
+
+    tx.commit().await?;
+
+    Ok(leg)
+}
+
+async fn find_bet_legs_tx(
+    tx: &mut Transaction<'_, Postgres>,
+    user_id: i64,
+    bet_id: i64,
+) -> Result<Vec<BetLeg>, sqlx::Error> {
+    sqlx::query_as::<_, BetLeg>(
+        "SELECT bl.*
+         FROM bet_legs bl
+         JOIN bets b ON b.id = bl.bet_id
+         WHERE bl.bet_id = $1 AND b.user_id = $2
+         ORDER BY bl.id",
+    )
+    .bind(bet_id)
+    .bind(user_id)
+    .fetch_all(&mut **tx)
+    .await
+}
+
+async fn update_final_odds_and_type_tx(
+    tx: &mut Transaction<'_, Postgres>,
+    user_id: i64,
+    bet_id: i64,
+    legs: &[BetLeg],
+) -> Result<(Decimal, FinalType), sqlx::Error> {
+    let final_odds = calculate_final_odds(legs)
+        .ok_or_else(|| sqlx::Error::Protocol("Combined odds overflow".into()))?;
+
+    let final_type = calculate_final_type(legs);
+
+    sqlx::query(
+        "UPDATE bets
+         SET final_odds = $1, final_type = $2, updated_at = NOW()
+         WHERE id = $3 AND user_id = $4",
+    )
+    .bind(final_odds)
+    .bind(&final_type)
+    .bind(bet_id)
+    .bind(user_id)
+    .execute(&mut **tx)
+    .await?;
+
+    Ok((final_odds, final_type))
+}
+
+fn calculate_final_odds(legs: &[BetLeg]) -> Option<Decimal> {
+    let odds = legs
+        .iter()
+        .try_fold(Decimal::ONE, |total, leg| total.checked_mul(leg.odds))?;
+
+    Some(odds.round_dp_with_strategy(2, RoundingStrategy::MidpointAwayFromZero))
+}
+
+fn calculate_final_type(legs: &[BetLeg]) -> FinalType {
+    if legs.is_empty() {
+        return FinalType::Single;
+    }
+
+    if legs
+        .iter()
+        .all(|leg| matches!(leg.bet_type, BetType::BetBuilder))
+    {
+        return FinalType::BetBuilder;
+    }
+
+    if legs.len() > 1
+        && legs
+            .iter()
+            .all(|leg| matches!(leg.bet_type, BetType::CorrectScore))
+    {
+        return FinalType::MultipleCorrectScores;
+    }
+
+    match legs.len() {
+        1 => FinalType::Single,
+        2 => FinalType::Double,
+        3 => FinalType::Treble,
+        4 => FinalType::FourFold,
+        _ => FinalType::Parlay5Plus,
+    }
 }
