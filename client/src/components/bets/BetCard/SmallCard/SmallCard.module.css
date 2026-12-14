@@ -26,6 +26,10 @@
   }
 }
 
+.stake_u {
+  font-size: 0.85em;
+}
+
 .final_type {
   font-weight: 400;
   text-transform: capitalize;

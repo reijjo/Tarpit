@@ -2,6 +2,8 @@ import styles from "./SelectionSections.module.css";
 
 import { useState } from "react";
 
+import { Trash2 } from "lucide-react";
+
 import Button from "@/components/ui/button/Button";
 import PrefixSuffixInput from "@/components/ui/inputs/PrefixSuffixInput";
 import type { BetSelection } from "@/lib/types/bets";
@@ -77,7 +79,7 @@ export default function BetBuilder({
                 aria-label={`Remove ${selection.selection}`}
                 onClick={() => removeSelection(selection.id)}
               >
-                Remove
+                <Trash2 size={16} />
               </Button>
             </li>
           ))}

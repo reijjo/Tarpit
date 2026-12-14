@@ -20,9 +20,9 @@
   list-style: none;
   background: white;
   color: var(--text-dark);
-  border: 2px solid var(--primary-xdark);
+  border: 2px solid var(--primary-base);
   border-radius: var(--radius-md);
-  text-transform: capitalize;
+  font-size: var(--text-sm);
 }
 
 .option {

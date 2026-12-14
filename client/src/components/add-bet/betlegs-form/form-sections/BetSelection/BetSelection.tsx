@@ -12,6 +12,7 @@ import type {
 import { parseSelection, resolveSelectedOption } from "@/lib/utils/parsers";
 
 import BetBuilder from "./SelectionSections/BetBuilder";
+import Btts from "./SelectionSections/Btts";
 import Handicap from "./SelectionSections/Handicap";
 import Moneyline from "./SelectionSections/Moneyline";
 import ThreeWay from "./SelectionSections/ThreeWay";
@@ -94,6 +95,9 @@ export default function BetSelection({
             setSelected={setSelected}
           />
         );
+
+      case "btts":
+        return <Btts selected={selected} setSelected={setSelected} />;
 
       case "bet_builder":
         return (

@@ -8,9 +8,15 @@ http:
   url: "{{baseUrl}}/api/v1/bets/11"
   body:
     type: json
-    data: |-
+    data: |
       {
-        "status": "won"
+        "stake": 15,
+        "legs": [
+          {
+            "id": 21,
+            "odds": 3.00
+          }
+        ]
       }
   auth: inherit
 

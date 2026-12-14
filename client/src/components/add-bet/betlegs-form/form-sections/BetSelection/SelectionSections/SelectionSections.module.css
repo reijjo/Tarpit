@@ -33,6 +33,12 @@
   }
 }
 
+.selection_btn {
+  width: 100%;
+  font-weight: 400;
+  text-transform: none;
+}
+
 .add_button {
   border: none;
   background-color: transparent;
@@ -55,6 +61,7 @@
   margin: 0.75rem 0 0;
   padding: 0;
   list-style: none;
+  font-size: var(--text-sm);
 
   li {
     display: flex;
@@ -71,5 +78,8 @@
 
   & button {
     font-size: var(--text-sm);
+    &:hover {
+      color: var(--error-base);
+    }
   }
 }

@@ -27,7 +27,7 @@ const SINGLE_LINE_TYPES = new Set([
   "handicap",
   "other",
   "correct_score",
-  "player_props",
+  // "player_props",
 ]);
 
 const formatLeg = (leg: BetLeg): string => {
@@ -35,9 +35,19 @@ const formatLeg = (leg: BetLeg): string => {
     .map((s) => formatStoredSelection(leg.betType, s.selection))
     .join(", ");
 
-  return SINGLE_LINE_TYPES.has(leg.betType)
-    ? selections
-    : `${leg.homeTeam} / ${leg.awayTeam} - ${selections}`;
+  if (SINGLE_LINE_TYPES.has(leg.betType)) {
+    return selections;
+  }
+
+  if (leg.betType === "over") {
+    return `${leg.homeTeam} / ${leg.awayTeam} - o${selections.replace(/^(over|o)\s*/i, "")}`;
+  }
+
+  if (leg.betType === "under") {
+    return `${leg.homeTeam} / ${leg.awayTeam} - u${selections.replace(/^(under|u)\s*/i, "")}`;
+  }
+
+  return `${leg.homeTeam} / ${leg.awayTeam} - ${selections}`;
 };
 
 export default function SmallCard({
@@ -50,15 +60,16 @@ export default function SmallCard({
   statusStyle,
 }: SmallCardProps) {
   const finalType = getFinalTypeFromLegs(legs);
-  const finalTypeLabel =
-    finalType === "parlay_5_plus" ? "5+ Parlay" : FINAL_TYPE_LABELS[finalType];
+  const finalTypeLabel = FINAL_TYPE_LABELS[finalType];
 
   return (
     <div className={`${styles.small_card} ${styles[statusStyle]}`}>
       <div className={styles.small_card_content}>
         <button type="button" className={styles.open_button} onClick={onOpen}>
           <h2 className="font-nums">
-            <span className="font-nums">{Number(stake)}u</span>{" "}
+            <span className={`font-nums ${styles.stake_u}`}>
+              {Number(stake)}u
+            </span>{" "}
             <span className={styles.final_type}>{finalTypeLabel}</span>
           </h2>
           <span className={styles.parsed_bet}>
