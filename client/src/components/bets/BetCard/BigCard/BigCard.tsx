@@ -1,10 +1,7 @@
 import styles from "./BigCard.module.css";
 
 import type { Bet, BetOptions, BetStatus } from "@/lib/types/bets";
-import {
-  getFinalTypeFromLegs,
-  getOptionName,
-} from "@/lib/utils/bet-options";
+import { getFinalTypeFromLegs, getOptionName } from "@/lib/utils/bet-options";
 import { calculateProfit } from "@/lib/utils/parsers";
 
 import BottomSection from "./sections/BottomSection";
@@ -46,18 +43,13 @@ export default function BigCard({
         onClose={() => onClose()}
       />
       <MiddleSection
-        stake={bet.stake}
-        finalOdds={bet.finalOdds}
-        notes={bet.notes}
         betLegs={bet.legs}
-        categories={betOptions.categories}
+        betOptions={betOptions}
         status={status}
+        bet={bet}
+        onStatusChange={onStatusChange}
       />
-      <BottomSection
-        bookmaker={bookmaker}
-        tipper={tipper}
-        legs={bet.legs}
-      />
+      <BottomSection bookmaker={bookmaker} tipper={tipper} legs={bet.legs} />
     </div>
   );
 }

@@ -1,6 +1,10 @@
 import { beforeEach, describe, expect, mock, test } from "bun:test";
 
 import { AddBetState, initialAddBetState } from "@/lib/forms/addbet-state";
+import {
+  initialModifyBetState,
+  type ModifyBetState,
+} from "@/lib/forms/modifybet-state";
 
 const mockRevalidatePath = mock(() => {});
 const mockRedirect = mock((url: string): never => {
@@ -33,7 +37,7 @@ mock.module("@/lib/services/bets", () => ({
   modifyBetLeg: mockModifyBetLeg,
 }));
 
-const { addBet } = await import("./bets");
+const { addBet, modifyBetForm } = await import("./bets");
 
 const existingLeg = {
   id: "leg-1",
@@ -226,5 +230,89 @@ describe("addBet finish intent", () => {
 
     expect(mockRevalidatePath).toHaveBeenCalledWith("/bets");
     expect(mockRedirect).toHaveBeenCalledWith("/bets");
+  });
+});
+
+describe("modifyBetForm", () => {
+  test("validates legs with betLegSchema and returns per-leg errors", async () => {
+    const prevState: ModifyBetState = { ...initialModifyBetState };
+    const formData = new FormData();
+    formData.set("betId", "1");
+    formData.set("stake", "2");
+    formData.set(
+      "legs",
+      JSON.stringify([
+        {
+          id: 10,
+          category: "A",
+          homeTeam: "Arsenal",
+          awayTeam: "Chelsea",
+          eventDate: "2026-12-15",
+          livebet: false,
+          odds: "1.85",
+          betType: "moneyline",
+          selections: [{ id: "s1", selection: "Arsenal", result: "pending" }],
+          homeResult: null,
+          awayResult: null,
+          result: "pending",
+        },
+      ]),
+    );
+
+    const result = await modifyBetForm(prevState, formData);
+
+    expect(result.success).toBe(false);
+    expect(result.errors.legErrors?.[10]?.category).toBeTruthy();
+    expect(mockModifyBet).not.toHaveBeenCalled();
+  });
+
+  test("submits valid bet and legs and returns updated ModifyBetState", async () => {
+    const prevState: ModifyBetState = { ...initialModifyBetState };
+    const formData = new FormData();
+    formData.set("betId", "1");
+    formData.set("stake", "2");
+    formData.set("bookmaker", "Unibet");
+    formData.set(
+      "legs",
+      JSON.stringify([
+        {
+          id: 10,
+          category: "Premier League",
+          homeTeam: "Arsenal",
+          awayTeam: "Chelsea",
+          eventDate: "2026-12-15",
+          livebet: false,
+          odds: "1.85",
+          betType: "moneyline",
+          selections: [{ id: "s1", selection: "Arsenal", result: "pending" }],
+          homeResult: null,
+          awayResult: null,
+          result: "pending",
+        },
+      ]),
+    );
+
+    const result = await modifyBetForm(prevState, formData);
+
+    expect(result.success).toBe(true);
+    expect(result.values.legs).toHaveLength(1);
+    expect(mockModifyBet).toHaveBeenCalledWith(1, {
+      stake: 2,
+      bookmaker: "Unibet",
+      tipper: null,
+      legs: [
+        {
+          id: 10,
+          category: "Premier League",
+          homeTeam: "Arsenal",
+          awayTeam: "Chelsea",
+          eventDate: "2026-12-15",
+          livebet: false,
+          odds: 1.85,
+          betType: "moneyline",
+          selections: [{ id: "s1", selection: "Arsenal", result: "pending" }],
+        },
+      ],
+    });
   });
 });

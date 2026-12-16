@@ -12,6 +12,7 @@ type StatusDropdownProps = {
   label?: string;
   selectedLabel?: string;
   disabled?: boolean;
+  className?: string;
 };
 
 const STATUS_LABELS: Record<BetStatus, string> = {
@@ -31,10 +32,11 @@ export default function StatusDropdown({
   label = "Bet status",
   selectedLabel,
   disabled = false,
+  className = "",
 }: StatusDropdownProps) {
   return (
     <div
-      className={`${styles.status_dropdown} ${styles[variant]} ${styles[value]} ${selectedLabel ? styles.has_selected_label : ""}`}
+      className={`${styles.status_dropdown} ${styles[variant]} ${styles[value]} ${selectedLabel ? styles.has_selected_label : ""} ${className}`}
     >
       {selectedLabel && (
         <span className={styles.selected_label} aria-hidden="true">

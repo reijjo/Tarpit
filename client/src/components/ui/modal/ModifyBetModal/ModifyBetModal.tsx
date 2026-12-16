@@ -1,0 +1,223 @@
+"use client";
+
+import styles from "./ModifyBetModal.module.css";
+
+import { useActionState, useEffect, useRef, useState } from "react";
+
+import { useRouter } from "next/navigation";
+
+import StatusDropdown from "@/components/bets/status-dropdown/StatusDropdown";
+import Button from "@/components/ui/button/Button";
+import Notification from "@/components/ui/notification/Notification";
+import { modifyBetForm } from "@/lib/actions/bets/bets";
+import {
+  type ModifyBetLegValues,
+  buildInitialModifyBetLegs,
+  getModifyBetChanges,
+  initialModifyBetState,
+} from "@/lib/forms/modifybet-state";
+import { BET_STATUSES, Bet, BetOptions, BetStatus } from "@/lib/types/bets";
+import { FINAL_TYPE_LABELS, getOptionName } from "@/lib/utils/bet-options";
+
+import Datalist from "../../inputs/Datalist";
+import PrefixSuffixInput from "../../inputs/PrefixSuffixInput";
+import ModifyBetLegItem from "./ModifyBetLegItem";
+
+type ModifyBetModalProps = {
+  bet: Bet;
+  betOptions: BetOptions;
+  status: BetStatus;
+  onStatusChange: (status: BetStatus) => void;
+  onClose: () => void;
+};
+
+export default function ModifyBetModal({
+  bet,
+  betOptions,
+  status,
+  onStatusChange,
+  onClose,
+}: ModifyBetModalProps) {
+  const router = useRouter();
+  const [state, formAction, isPending] = useActionState(
+    modifyBetForm,
+    initialModifyBetState,
+  );
+  const initialBookmaker = getOptionName(
+    betOptions.bookmakers,
+    bet.bookmakerId,
+  );
+  const initialTipper = getOptionName(betOptions.tippers, bet.tipperId);
+  const initialLegs = buildInitialModifyBetLegs(bet, betOptions);
+
+  const [stake, setStake] = useState(String(bet.stake));
+  const [bookmaker, setBookmaker] = useState(initialBookmaker);
+  const [tipper, setTipper] = useState(initialTipper);
+  const [legs, setLegs] = useState<ModifyBetLegValues[]>(initialLegs);
+
+  const { betChanges, legChanges } = getModifyBetChanges({
+    initialStake: bet.stake,
+    initialBookmaker,
+    initialTipper,
+    initialLegs,
+    stake,
+    bookmaker,
+    tipper,
+    legs,
+  });
+  const hasChanges = betChanges.length > 0 || legChanges.length > 0;
+  const formError = state.errors.form?.[0] ?? state.errors.legs?.[0];
+
+  const onCloseRef = useRef(onClose);
+  const handledNotificationIdRef = useRef(0);
+
+  useEffect(() => {
+    onCloseRef.current = onClose;
+  }, [onClose]);
+
+  useEffect(() => {
+    if (
+      !state.success ||
+      state.notificationId === handledNotificationIdRef.current
+    ) {
+      return;
+    }
+    handledNotificationIdRef.current = state.notificationId;
+    router.refresh();
+    onCloseRef.current();
+  }, [state.notificationId, state.success, router]);
+
+  const handleLegChange = (updated: ModifyBetLegValues) => {
+    setLegs((prev) =>
+      prev.map((leg) => (leg.id === updated.id ? updated : leg)),
+    );
+  };
+
+  return (
+    <form className={styles.modify_modal_form} action={formAction}>
+      <input type="hidden" name="betId" value={bet.id} />
+      <input type="hidden" name="legs" value={JSON.stringify(legs)} />
+
+      <div className={styles.type_legslen}>
+        <span>
+          <b>{FINAL_TYPE_LABELS[bet.finalType]}</b>
+        </span>
+        <span>
+          {bet.legs.length} {bet.legs.length > 1 ? "legs" : "leg"}
+        </span>
+      </div>
+
+      <hr />
+
+      <div className={styles.modify_bet}>
+        <PrefixSuffixInput
+          inputSize="sm"
+          label="stake"
+          name="stake"
+          type="number"
+          inputMode="decimal"
+          step={0.01}
+          min={0.01}
+          suffix={`${Number(stake) === 1 ? "unit" : "units"}`}
+          value={stake}
+          onChange={(e) => setStake(e.target.value)}
+          inputError={state.errors.stake}
+          autoComplete="off"
+        />
+        <StatusDropdown
+          className={styles.modal_status}
+          value={status}
+          options={BET_STATUSES}
+          onChange={onStatusChange}
+        />
+        <Datalist
+          inputSize="sm"
+          label="Bookmaker"
+          name="bookmaker"
+          suggestions={betOptions.bookmakers.map((b) => b.name)}
+          value={bookmaker}
+          onValueChange={setBookmaker}
+          inputError={state.errors.bookmaker}
+          autoComplete="off"
+        />
+        <Datalist
+          inputSize="sm"
+          label="Tipper"
+          name="tipper"
+          suggestions={betOptions.tippers.map((t) => t.name)}
+          value={tipper}
+          onValueChange={setTipper}
+          inputError={state.errors.tipper}
+          autoComplete="off"
+        />
+      </div>
+
+      <hr />
+
+      <div className={styles.bet_legs}>
+        {legs.map((leg) => (
+          <ModifyBetLegItem
+            key={leg.id}
+            leg={leg}
+            categories={betOptions.categories}
+            errors={state.errors.legErrors?.[leg.id]}
+            onChange={handleLegChange}
+          />
+        ))}
+      </div>
+
+      <hr />
+
+      {formError && (
+        <Notification
+          key={state.notificationId}
+          message={formError}
+          variant="error"
+          size="sm"
+        />
+      )}
+
+      <div className={styles.modal_footer}>
+        {hasChanges && (
+          <div className={styles.changes_summary} aria-live="polite">
+            <span className={styles.changes_label}>Changes:</span>
+            {betChanges.length > 0 && (
+              <ul className={styles.changes_list}>
+                {betChanges.map((change) => (
+                  <li key={change}>{change}</li>
+                ))}
+              </ul>
+            )}
+            {legChanges.map((group) => (
+              <div key={group.header} className={styles.leg_changes_group}>
+                <span className={styles.leg_changes_header}>
+                  {group.header}
+                </span>
+                <ul className={styles.changes_list}>
+                  {group.items.map((item) => (
+                    <li key={item}>{item}</li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </div>
+        )}
+
+        <div className={styles.modal_actions}>
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={onClose}
+            disabled={isPending}
+          >
+            Cancel
+          </Button>
+          <Button type="submit" size="sm" disabled={isPending}>
+            {isPending ? "Saving..." : "Save Changes"}
+          </Button>
+        </div>
+      </div>
+    </form>
+  );
+}
