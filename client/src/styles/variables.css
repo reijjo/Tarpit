@@ -1,4 +1,6 @@
 :root {
+  interpolate-size: allow-keywords;
+
   /* FONTS */
   --font-body: var(--font-outfit), sans-serif;
   --font-paper: var(--font-paper-mono), monospace;

@@ -1,0 +1,105 @@
+.modify_modal_form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+
+  & hr {
+    border: none;
+    border-top: 1px solid var(--muted-base);
+  }
+}
+
+.type_legslen {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.type_legslen span + span::before {
+  content: "·";
+  margin-right: 0.5rem;
+}
+
+.modify_bet {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+}
+
+.modify_bet .modal_status {
+  width: 100%;
+  cursor: pointer;
+  height: max-content;
+  margin-top: auto;
+
+  & select {
+    width: 100%;
+    padding: 0.7rem 1rem;
+  }
+}
+
+.bet_legs {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.modal_footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 1rem;
+}
+
+.changes_summary {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  font-size: var(--text-sm);
+  color: var(--text-light-xs);
+  min-width: 0;
+}
+
+.changes_label {
+  font-weight: 500;
+}
+
+.changes_list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
+  overflow-wrap: anywhere;
+}
+
+.leg_changes_group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
+  margin-top: 0.25rem;
+}
+
+.leg_changes_header {
+  font-weight: 500;
+}
+
+.modal_actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.75rem;
+  margin-left: auto;
+  flex-shrink: 0;
+}
+
+@media (max-width: 500px) {
+  .modify_bet {
+    grid-template-columns: 1fr;
+  }
+
+  .modal_footer {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}

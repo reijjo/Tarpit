@@ -1,0 +1,163 @@
+import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { afterEach, expect, mock, spyOn, test } from "bun:test";
+
+import { initialModifyBetState } from "@/lib/forms/modifybet-state";
+import type { Bet, BetOptions } from "@/lib/types/bets";
+
+const refreshMock = mock(() => {});
+const modifyBetFormMock = mock(async () => ({
+  ...initialModifyBetState,
+  notificationId: 1,
+  success: true,
+}));
+
+mock.module("next/navigation", () => ({
+  useRouter: () => ({ refresh: refreshMock }),
+  redirect: () => {},
+}));
+
+const betActions = await import("@/lib/actions/bets/bets");
+const { default: ModifyBetModal } = await import("./ModifyBetModal");
+
+afterEach(() => {
+  cleanup();
+  mock.restore();
+});
+
+const baseBet: Bet = {
+  id: 1,
+  userId: 1,
+  stake: 1,
+  finalOdds: 1.85,
+  finalType: "single",
+  bookmakerId: 1,
+  tipperId: null,
+  status: "pending",
+  notes: null,
+  freebet: false,
+  legs: [
+    {
+      id: 10,
+      betId: 1,
+      categoryId: 1,
+      homeTeam: "Arsenal",
+      awayTeam: "Chelsea",
+      eventDate: "2026-12-15",
+      livebet: false,
+      odds: "1.85",
+      betType: "moneyline",
+      selections: [{ id: "s1", selection: "Arsenal", result: "pending" }],
+      homeResult: null,
+      awayResult: null,
+      result: "pending",
+    },
+  ],
+};
+
+const betOptions: BetOptions = {
+  categories: [{ id: 1, name: "premier league" }],
+  bookmakers: [{ id: 1, name: "unibet" }],
+  tippers: [{ id: 1, name: "john" }],
+};
+
+test("shows Changes summary for bet and leg edits, and ignores status changes", () => {
+  const { rerender } = render(
+    <ModifyBetModal
+      bet={baseBet}
+      betOptions={betOptions}
+      status="pending"
+      onStatusChange={() => {}}
+      onClose={() => {}}
+    />,
+  );
+
+  expect(screen.queryByText("Changes:")).toBeNull();
+  expect(screen.getByText("Arsenal vs Chelsea")).toBeTruthy();
+
+  fireEvent.change(screen.getByLabelText("stake"), { target: { value: "2" } });
+  expect(screen.getByText("Changes:")).toBeTruthy();
+  expect(screen.getByText("stake 1 → 2")).toBeTruthy();
+
+  fireEvent.change(screen.getByLabelText("Odds"), { target: { value: "2.1" } });
+  expect(screen.getByText("odds 1.85 → 2.1")).toBeTruthy();
+
+  rerender(
+    <ModifyBetModal
+      bet={baseBet}
+      betOptions={betOptions}
+      status="won"
+      onStatusChange={() => {}}
+      onClose={() => {}}
+    />,
+  );
+  expect(screen.queryByText(/status/i)).toBeNull();
+
+  fireEvent.change(screen.getByLabelText("stake"), { target: { value: "1" } });
+  fireEvent.change(screen.getByLabelText("Odds"), {
+    target: { value: "1.85" },
+  });
+  expect(screen.queryByText("Changes:")).toBeNull();
+});
+
+test("handles string stake and 3-decimal odds from API without false Changes", () => {
+  const apiBet = {
+    ...baseBet,
+    stake: "1" as unknown as number,
+    legs: [{ ...baseBet.legs[0], odds: "1.850" }],
+  };
+
+  render(
+    <ModifyBetModal
+      bet={apiBet}
+      betOptions={betOptions}
+      status="pending"
+      onStatusChange={() => {}}
+      onClose={() => {}}
+    />,
+  );
+
+  expect(screen.queryByText("Changes:")).toBeNull();
+  expect((screen.getByLabelText("Odds") as HTMLInputElement).value).toBe(
+    "1.85",
+  );
+});
+
+test("does not re-trigger refresh or onClose when onClose identity changes after success", async () => {
+  refreshMock.mockClear();
+  modifyBetFormMock.mockClear();
+  spyOn(betActions, "modifyBetForm").mockImplementation(modifyBetFormMock);
+  const onCloseFirst = mock(() => {});
+  const onCloseSecond = mock(() => {});
+
+  const { rerender } = render(
+    <ModifyBetModal
+      bet={baseBet}
+      betOptions={betOptions}
+      status="pending"
+      onStatusChange={() => {}}
+      onClose={onCloseFirst}
+    />,
+  );
+
+  fireEvent.submit(
+    screen.getByRole("button", { name: "Save Changes" }).closest("form")!,
+  );
+
+  await waitFor(() => {
+    expect(refreshMock).toHaveBeenCalledTimes(1);
+    expect(onCloseFirst).toHaveBeenCalledTimes(1);
+  });
+
+  rerender(
+    <ModifyBetModal
+      bet={baseBet}
+      betOptions={betOptions}
+      status="pending"
+      onStatusChange={() => {}}
+      onClose={onCloseSecond}
+    />,
+  );
+
+  expect(refreshMock).toHaveBeenCalledTimes(1);
+  expect(onCloseSecond).toHaveBeenCalledTimes(0);
+});

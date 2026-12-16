@@ -1,0 +1,64 @@
+.modal {
+  margin: auto;
+  width: min(calc(100% - 2rem), 580px);
+  max-height: calc(100dvh - 2rem);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--muted-base) transparent;
+
+  padding: 1.5rem 2rem;
+  border: 1px solid var(--card-b);
+  border-top-color: var(--card-bt);
+  border-radius: var(--radius-lg);
+  background: radial-gradient(#0c2b41 0%, #03111b 100%);
+  color: var(--text-light);
+
+  &::-webkit-scrollbar {
+    width: 6px;
+  }
+
+  &::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  &::-webkit-scrollbar-thumb {
+    background-color: var(--muted-base);
+    border-radius: var(--radius-rounded);
+  }
+}
+
+@media (max-width: 500px) {
+  .modal {
+    width: calc(100% - 1rem);
+    padding: 1.25rem;
+  }
+}
+
+.modal::backdrop {
+  background-color: rgb(from var(--primary-xdark) r g b / 0.75);
+  backdrop-filter: blur(2px);
+}
+
+.modal_header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 0.5rem;
+}
+
+.modal_close {
+  cursor: pointer;
+  border: 1px solid var(--primary-xdark);
+  border-radius: var(--radius-md);
+  padding: 0.25rem;
+  display: grid;
+  place-items: center;
+  background-color: transparent;
+  color: var(--text-light-xs);
+
+  &:hover {
+    border-color: var(--primary-dark);
+    color: var(--text-light);
+  }
+}

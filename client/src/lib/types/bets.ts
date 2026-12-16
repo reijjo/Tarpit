@@ -50,7 +50,19 @@ export type AddBetTeams = {
   awayTeam: string;
 };
 
-export type UpdateBetData = Partial<Omit<Bet, "id" | "userId">>;
+export type UpdateBetLegData = Partial<
+  Omit<BetLeg, "id" | "betId" | "odds">
+> & {
+  id: number;
+  category?: string;
+  odds?: number | string;
+};
+
+export type UpdateBetData = Partial<Omit<Bet, "id" | "userId" | "legs">> & {
+  bookmaker?: string | null;
+  tipper?: string | null;
+  legs?: UpdateBetLegData[];
+};
 
 export type UserTipSportBookmaker = {
   id: number;

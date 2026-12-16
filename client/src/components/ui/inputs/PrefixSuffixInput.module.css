@@ -90,6 +90,21 @@
   border-left: 1px solid rgb(from var(--primary-xdark) r g b / 0.2);
 }
 
+.xs {
+  & .input_field {
+    padding: 0.25rem 0.5rem;
+    font-size: var(--text-sm);
+
+    & label {
+      font-size: 0.9em;
+    }
+  }
+
+  & .addon {
+    padding: 0 0.5rem;
+  }
+}
+
 .sm {
   & .input_field {
     padding: 0.5rem 0.75rem;
