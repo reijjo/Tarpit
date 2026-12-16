@@ -12,11 +12,11 @@
 
 @media (width <= 1000px) {
   .register_form_section {
-    background-image: url("../../../public/images/login-register/penkit-opti.webp");
+    background-image: url("../../../../public/images/login-register/penkit-opti.webp");
   }
 
   .login_form_section {
-    background-image: url("../../../public/images/login-register/tennis-opti.webp");
+    background-image: url("../../../../public/images/login-register/tennis-opti.webp");
   }
 }
 

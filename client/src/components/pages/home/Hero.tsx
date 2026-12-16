@@ -1,6 +1,7 @@
 import styles from "./Hero.module.css";
 
-import LinkButton from "../ui/button/LinkButton";
+import LinkButton from "@/components/ui/button/LinkButton";
+
 import Pile from "./Pile";
 
 export default function Hero() {

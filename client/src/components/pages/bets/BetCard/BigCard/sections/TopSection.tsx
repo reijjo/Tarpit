@@ -4,7 +4,7 @@ import { SetStateAction } from "react";
 
 import { ChevronUp } from "lucide-react";
 
-import StatusDropdown from "@/components/bets/status-dropdown/StatusDropdown";
+import StatusDropdown from "@/components/pages/bets/status-dropdown/StatusDropdown";
 import { BET_STATUSES } from "@/lib/types/bets";
 import type { BetStatus, FinalType } from "@/lib/types/bets";
 import { FINAL_TYPE_LABELS } from "@/lib/utils/bet-options";

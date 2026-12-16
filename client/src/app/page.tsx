@@ -1,6 +1,6 @@
 import styles from "./page.module.css";
 
-import Hero from "@/components/home/Hero";
+import Hero from "@/components/pages/home/Hero";
 
 export default function Home() {
   return (

@@ -1,4 +1,4 @@
-import LoginForm from "@/components/auth/LoginForm";
+import LoginForm from "@/components/pages/auth/LoginForm";
 import ResponsiveImageWrapper from "@/components/ui/images/ResponsiveImageWrapper";
 
 export default function Login() {

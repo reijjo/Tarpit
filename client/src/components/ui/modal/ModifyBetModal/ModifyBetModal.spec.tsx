@@ -4,16 +4,12 @@ import { afterEach, expect, mock, spyOn, test } from "bun:test";
 import { initialModifyBetState } from "@/lib/forms/modifybet-state";
 import type { Bet, BetOptions } from "@/lib/types/bets";
 
-const refreshMock = mock(() => {});
+import { refreshMock } from "../../../../../test-setup";
+
 const modifyBetFormMock = mock(async () => ({
   ...initialModifyBetState,
   notificationId: 1,
   success: true,
-}));
-
-mock.module("next/navigation", () => ({
-  useRouter: () => ({ refresh: refreshMock }),
-  redirect: () => {},
 }));
 
 const betActions = await import("@/lib/actions/bets/bets");

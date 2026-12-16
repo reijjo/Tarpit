@@ -2,7 +2,7 @@ import styles from "./SmallCard.module.css";
 
 import { Fragment } from "react";
 
-import StatusDropdown from "@/components/bets/status-dropdown/StatusDropdown";
+import StatusDropdown from "@/components/pages/bets/status-dropdown/StatusDropdown";
 import { BET_STATUSES } from "@/lib/types/bets";
 import type { BetLeg, BetStatus } from "@/lib/types/bets";
 import {

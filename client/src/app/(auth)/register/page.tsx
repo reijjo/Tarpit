@@ -1,4 +1,4 @@
-import RegisterFrom from "@/components/auth/RegisterForm";
+import RegisterFrom from "@/components/pages/auth/RegisterForm";
 import ResponsiveImageWrapper from "@/components/ui/images/ResponsiveImageWrapper";
 
 export default function Register() {

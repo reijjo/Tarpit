@@ -32,15 +32,12 @@
     border-radius: var(--radius-md);
     padding: 0.5rem 1rem;
     box-shadow: var(--shadow-sm);
+    background-color: var(--primary-xdark);
 
     &:hover {
       transform: translateY(-2px);
     }
   }
-}
-
-.small_cards {
-  grid-template-columns: repeat(3, 1fr);
 }
 
 .summary_win_cards {
