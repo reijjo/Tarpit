@@ -78,7 +78,13 @@ pub struct UpdateBetRequest {
     pub bookmaker_id: Option<Option<i64>>,
 
     #[serde(default, with = "serde_with::rust::double_option")]
+    pub bookmaker: Option<Option<String>>,
+
+    #[serde(default, with = "serde_with::rust::double_option")]
     pub tipper_id: Option<Option<i64>>,
+
+    #[serde(default, with = "serde_with::rust::double_option")]
+    pub tipper: Option<Option<String>>,
 
     pub status: Option<BetStatus>,
 
@@ -137,6 +143,9 @@ pub struct BetLeg {
 #[serde(rename_all = "camelCase")]
 pub struct UpdateBetLegRequest {
     pub category_id: Option<i64>,
+
+    #[validate(custom(function = "validate_name_length"))]
+    pub category: Option<String>,
 
     #[validate(custom(function = "validate_name_length"))]
     pub home_team: Option<String>,

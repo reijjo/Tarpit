@@ -50,15 +50,37 @@ pub async fn update_user_bet(
     bet_id: i64,
     data: &UpdateBetRequest,
 ) -> Result<Bet, AppError> {
-    validate_bookmaker(db, user_id, data.bookmaker_id.flatten()).await?;
-    validate_tipper(db, user_id, data.tipper_id.flatten()).await?;
+    let bookmaker_id = match &data.bookmaker {
+        Some(Some(name)) if !name.trim().is_empty() => {
+            Some(resolve_bookmaker(db, user_id, Some(name)).await?)
+        }
+        Some(_) => Some(None),
+        None => {
+            validate_bookmaker(db, user_id, data.bookmaker_id.flatten()).await?;
+            data.bookmaker_id
+        }
+    };
+
+    let tipper_id = match &data.tipper {
+        Some(Some(name)) if !name.trim().is_empty() => {
+            Some(resolve_tipper(db, user_id, Some(name)).await?)
+        }
+        Some(_) => Some(None),
+        None => {
+            validate_tipper(db, user_id, data.tipper_id.flatten()).await?;
+            data.tipper_id
+        }
+    };
+
+    let mut leg_category_ids = Vec::new();
 
     if let Some(legs) = &data.legs {
         let existing_legs = find_user_bet_legs(db, user_id).await?;
+        leg_category_ids.reserve(legs.len());
 
         for leg in legs {
             validate_score(&leg.data)?;
-            validate_category(db, user_id, leg.data.category_id).await?;
+            leg_category_ids.push(resolve_leg_category_id(db, user_id, &leg.data).await?);
 
             if leg.data.bet_type.is_some() || leg.data.selections.is_some() {
                 let existing_leg = existing_legs
@@ -76,23 +98,31 @@ pub async fn update_user_bet(
         }
     }
 
-    let bet = update_bet(db, user_id, bet_id, data)
-        .await
-        .map_err(|error| {
-            if let sqlx::Error::RowNotFound = &error {
-                return AppError::NotFound(ErrorDetails {
-                    error: "BET_NOT_FOUND".to_string(),
-                    message: Some("Bet not found.".to_string()),
-                });
-            }
+    let bet = update_bet(
+        db,
+        user_id,
+        bet_id,
+        data,
+        bookmaker_id,
+        tipper_id,
+        &leg_category_ids,
+    )
+    .await
+    .map_err(|error| {
+        if let sqlx::Error::RowNotFound = &error {
+            return AppError::NotFound(ErrorDetails {
+                error: "BET_NOT_FOUND".to_string(),
+                message: Some("Bet not found.".to_string()),
+            });
+        }
 
-            tracing::error!("Failed to update bet: {error}");
+        tracing::error!("Failed to update bet: {error}");
 
-            AppError::Internal(ErrorDetails {
-                error: "DATABASE_ERROR".to_string(),
-                message: Some("Unable to update bet.".to_string()),
-            })
-        })?;
+        AppError::Internal(ErrorDetails {
+            error: "DATABASE_ERROR".to_string(),
+            message: Some("Unable to update bet.".to_string()),
+        })
+    })?;
 
     Ok(bet)
 }
@@ -105,7 +135,7 @@ pub async fn update_user_bet_leg(
     data: &UpdateBetLegRequest,
 ) -> Result<BetLeg, AppError> {
     validate_score(data)?;
-    validate_category(db, user_id, data.category_id).await?;
+    let category_id = resolve_leg_category_id(db, user_id, data).await?;
 
     if data.bet_type.is_some() || data.selections.is_some() {
         let legs = find_user_bet_legs(db, user_id).await?;
@@ -123,7 +153,7 @@ pub async fn update_user_bet_leg(
         validate_leg_selections(leg, data)?;
     }
 
-    let leg = update_bet_leg(db, user_id, bet_id, leg_id, data)
+    let leg = update_bet_leg(db, user_id, bet_id, leg_id, data, category_id)
         .await
         .map_err(|error| {
             if let sqlx::Error::RowNotFound = &error {
@@ -178,6 +208,36 @@ async fn resolve_tipper(
     let (id, _) = find_or_create_user_tipper(db, user_id, &name).await?;
 
     Ok(Some(id))
+}
+
+async fn resolve_category(
+    db: &PgPool,
+    user_id: i64,
+    name: Option<&str>,
+) -> Result<Option<i64>, AppError> {
+    let Some(name) = name else {
+        return Ok(None);
+    };
+
+    let name = name.trim().to_lowercase();
+
+    let (id, _) = find_or_create_user_category(db, user_id, &name).await?;
+
+    Ok(Some(id))
+}
+
+async fn resolve_leg_category_id(
+    db: &PgPool,
+    user_id: i64,
+    data: &UpdateBetLegRequest,
+) -> Result<Option<i64>, AppError> {
+    match &data.category {
+        Some(name) if !name.trim().is_empty() => resolve_category(db, user_id, Some(name)).await,
+        _ => {
+            validate_category(db, user_id, data.category_id).await?;
+            Ok(data.category_id)
+        }
+    }
 }
 
 async fn resolve_categories(
