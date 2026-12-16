@@ -9,6 +9,10 @@
 
   width: 100%;
 
+  & a:hover {
+    color: var(--primary-light);
+  }
+
   @media (width <= 900px) {
     flex-direction: column;
     align-items: stretch;
