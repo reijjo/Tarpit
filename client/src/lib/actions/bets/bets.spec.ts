@@ -6,10 +6,9 @@ import {
   type ModifyBetState,
 } from "@/lib/forms/modifybet-state";
 
+import { redirectMock } from "../../../../test-setup";
+
 const mockRevalidatePath = mock(() => {});
-const mockRedirect = mock((url: string): never => {
-  throw new Error(`NEXT_REDIRECT:${url}`);
-});
 const mockAddNewBet = mock(async () => ({
   success: true,
   message: "Added!",
@@ -25,10 +24,6 @@ const mockModifyBetLeg = mock(async () => ({
 
 mock.module("next/cache", () => ({
   revalidatePath: mockRevalidatePath,
-}));
-
-mock.module("next/navigation", () => ({
-  redirect: mockRedirect,
 }));
 
 mock.module("@/lib/services/bets", () => ({
@@ -173,7 +168,7 @@ describe("addBet edit-leg intent", () => {
 describe("addBet finish intent", () => {
   beforeEach(() => {
     mockRevalidatePath.mockClear();
-    mockRedirect.mockClear();
+    redirectMock.mockClear();
     mockAddNewBet.mockClear();
   });
 
@@ -205,7 +200,7 @@ describe("addBet finish intent", () => {
     expect(result.errors.form).toEqual(["Failed to add new bet"]);
     expect(result.values.betDetails.stake).toBe(10);
     expect(mockRevalidatePath).not.toHaveBeenCalled();
-    expect(mockRedirect).not.toHaveBeenCalled();
+    expect(redirectMock).not.toHaveBeenCalled();
   });
 
   test("revalidates and redirects to /bets when addNewBet succeeds", async () => {
@@ -229,11 +224,15 @@ describe("addBet finish intent", () => {
     );
 
     expect(mockRevalidatePath).toHaveBeenCalledWith("/bets");
-    expect(mockRedirect).toHaveBeenCalledWith("/bets");
+    expect(redirectMock).toHaveBeenCalledWith("/bets");
   });
 });
 
 describe("modifyBetForm", () => {
+  beforeEach(() => {
+    mockModifyBet.mockClear();
+  });
+
   test("validates legs with betLegSchema and returns per-leg errors", async () => {
     const prevState: ModifyBetState = { ...initialModifyBetState };
     const formData = new FormData();
