@@ -2,7 +2,7 @@ import styles from "./page.module.css";
 
 import { redirect } from "next/navigation";
 
-import AddBetForm from "@/components/add-bet/AddBetForm";
+import AddBetForm from "@/components/pages/add-bet/AddBetForm";
 import { getCurrentUser } from "@/lib/services/auth";
 import { getBetOptions } from "@/lib/services/bets";
 import { unwrap } from "@/lib/utils/api";

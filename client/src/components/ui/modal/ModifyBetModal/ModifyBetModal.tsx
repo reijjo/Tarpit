@@ -6,7 +6,7 @@ import { useActionState, useEffect, useRef, useState } from "react";
 
 import { useRouter } from "next/navigation";
 
-import StatusDropdown from "@/components/bets/status-dropdown/StatusDropdown";
+import StatusDropdown from "@/components/pages/bets/status-dropdown/StatusDropdown";
 import Button from "@/components/ui/button/Button";
 import Notification from "@/components/ui/notification/Notification";
 import { modifyBetForm } from "@/lib/actions/bets/bets";

@@ -7,10 +7,9 @@ import Link from "next/link";
 
 import Button from "@/components/ui/button/Button";
 import TextInput from "@/components/ui/inputs/TextInput";
+import Notification from "@/components/ui/notification/Notification";
 import { signIn } from "@/lib/actions/auth";
 import { initialLoginState } from "@/lib/forms/login-state";
-
-import Notification from "../ui/notification/Notification";
 
 export default function LoginForm() {
   const [state, formAction, isPending] = useActionState(

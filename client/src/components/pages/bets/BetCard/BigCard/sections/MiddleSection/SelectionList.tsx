@@ -2,7 +2,7 @@ import styles from "./SelectionList.module.css";
 
 import { useState } from "react";
 
-import StatusDropdown from "@/components/bets/status-dropdown/StatusDropdown";
+import StatusDropdown from "@/components/pages/bets/status-dropdown/StatusDropdown";
 import Notification from "@/components/ui/notification/Notification";
 import { updateBetSelectionResults } from "@/lib/actions/bets/bets";
 import type { BetLeg, BetStatus } from "@/lib/types/bets";

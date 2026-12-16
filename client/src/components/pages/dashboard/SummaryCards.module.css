@@ -1,0 +1,23 @@
+.small_cards,
+.summary_win_cards,
+.monthly_latest_cards {
+  display: grid;
+  gap: 1rem;
+
+  & p {
+    border: 1px solid var(--card-b);
+    border-top-color: var(--card-bt);
+    border-radius: var(--radius-md);
+    padding: 0.5rem 1rem;
+    box-shadow: var(--shadow-sm);
+    background-color: var(--primary-xdark);
+
+    &:hover {
+      transform: translateY(-2px);
+    }
+  }
+}
+
+.small_cards {
+  grid-template-columns: repeat(4, 1fr);
+}

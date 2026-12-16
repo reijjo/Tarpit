@@ -2,8 +2,8 @@ import styles from "./page.module.css";
 
 import { redirect } from "next/navigation";
 
-import BetCard from "@/components/bets/BetCard/BetCard";
-import BetsHeader from "@/components/bets/BetsHeader";
+import BetCard from "@/components/pages/bets/BetCard/BetCard";
+import BetsHeader from "@/components/pages/bets/BetsHeader";
 import { getCurrentUser } from "@/lib/services/auth";
 import { getBetsPageData } from "@/lib/services/bets";
 import { unwrap } from "@/lib/utils/api";
