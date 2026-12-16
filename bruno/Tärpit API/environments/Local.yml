@@ -12,3 +12,6 @@ variables:
   - name: bets
     value: api/v1/bets
     description: ""
+  - name: dashboard
+    value: api/v1/dashboard
+    description: ""
