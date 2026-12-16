@@ -136,6 +136,9 @@ pub async fn update_bet(
     user_id: i64,
     bet_id: i64,
     data: &UpdateBetRequest,
+    bookmaker_id: Option<Option<i64>>,
+    tipper_id: Option<Option<i64>>,
+    leg_category_ids: &[Option<i64>],
 ) -> Result<Bet, sqlx::Error> {
     let mut tx = db.begin().await?;
 
@@ -155,10 +158,10 @@ pub async fn update_bet(
     .bind(bet_id)
     .bind(user_id)
     .bind(data.stake)
-    .bind(data.bookmaker_id.is_some())
-    .bind(data.bookmaker_id.flatten())
-    .bind(data.tipper_id.is_some())
-    .bind(data.tipper_id.flatten())
+    .bind(bookmaker_id.is_some())
+    .bind(bookmaker_id.flatten())
+    .bind(tipper_id.is_some())
+    .bind(tipper_id.flatten())
     .bind(&data.status)
     .bind(data.notes.is_some())
     .bind(data.notes.as_ref().and_then(|notes| notes.as_deref()))
@@ -167,8 +170,8 @@ pub async fn update_bet(
     .await?;
 
     if let Some(legs) = &data.legs {
-        for leg in legs {
-            update_bet_leg_tx(&mut tx, user_id, bet_id, leg.id, &leg.data).await?;
+        for (leg, &category_id) in legs.iter().zip(leg_category_ids.iter()) {
+            update_bet_leg_tx(&mut tx, user_id, bet_id, leg.id, &leg.data, category_id).await?;
         }
     }
 
@@ -195,6 +198,7 @@ pub async fn update_bet_leg_tx(
     bet_id: i64,
     leg_id: i64,
     data: &UpdateBetLegRequest,
+    category_id: Option<i64>,
 ) -> Result<BetLeg, sqlx::Error> {
     sqlx::query_as::<_, BetLeg>(
         "UPDATE bet_legs bl
@@ -220,7 +224,7 @@ pub async fn update_bet_leg_tx(
     .bind(leg_id)
     .bind(bet_id)
     .bind(user_id)
-    .bind(data.category_id)
+    .bind(category_id)
     .bind(&data.home_team)
     .bind(&data.away_team)
     .bind(data.event_date)
@@ -243,6 +247,7 @@ pub async fn update_bet_leg(
     bet_id: i64,
     leg_id: i64,
     data: &UpdateBetLegRequest,
+    category_id: Option<i64>,
 ) -> Result<BetLeg, sqlx::Error> {
     let mut tx = db.begin().await?;
 
@@ -260,7 +265,7 @@ pub async fn update_bet_leg(
         .await?;
     }
 
-    let leg = update_bet_leg_tx(&mut tx, user_id, bet_id, leg_id, data).await?;
+    let leg = update_bet_leg_tx(&mut tx, user_id, bet_id, leg_id, data, category_id).await?;
 
     if recalculate {
         let legs = find_bet_legs_tx(&mut tx, user_id, bet_id).await?;
