@@ -68,7 +68,7 @@ export default function SmallCard({
         <button type="button" className={styles.open_button} onClick={onOpen}>
           <h2 className="font-nums">
             <span className={`font-nums ${styles.stake_u}`}>
-              {Number(stake)}u
+              {Number(stake).toString().replace(/^0\./, ".")}u
             </span>{" "}
             <span className={styles.final_type}>{finalTypeLabel}</span>
           </h2>

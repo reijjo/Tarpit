@@ -358,3 +358,19 @@ fn calculate_final_type(legs: &[BetLeg]) -> FinalType {
         _ => FinalType::Parlay5Plus,
     }
 }
+
+// ----------
+// DELETE
+// ----------
+pub async fn delete_bet(db: &PgPool, user_id: i64, bet_id: i64) -> Result<bool, sqlx::Error> {
+    let result = sqlx::query(
+        "DELETE FROM bets
+         WHERE id = $1 AND user_id = $2",
+    )
+    .bind(bet_id)
+    .bind(user_id)
+    .execute(db)
+    .await?;
+
+    Ok(result.rows_affected() > 0)
+}
