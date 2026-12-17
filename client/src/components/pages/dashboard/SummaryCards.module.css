@@ -1,10 +1,10 @@
-.small_cards,
-.summary_win_cards,
-.monthly_latest_cards {
+.small_cards {
   display: grid;
+  grid-template-columns: repeat(4, 1fr);
+
   gap: 1rem;
 
-  & p {
+  & .card_content {
     border: 1px solid var(--card-b);
     border-top-color: var(--card-bt);
     border-radius: var(--radius-md);
@@ -12,12 +12,35 @@
     box-shadow: var(--shadow-sm);
     background-color: var(--primary-xdark);
 
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    height: 100%;
+
     &:hover {
       transform: translateY(-2px);
     }
   }
 }
 
-.small_cards {
-  grid-template-columns: repeat(4, 1fr);
+.card_info {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+}
+
+.card_details {
+  min-width: 0;
+  text-align: right;
+}
+
+.card_number {
+  font-size: 1.5rem;
+  font-weight: 600;
+}
+
+.card_what {
+  font-size: var(--text-sm);
+  color: var(--text-light-s);
 }

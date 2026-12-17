@@ -199,6 +199,44 @@ export const modifyBetLeg = async (
   }
 };
 
+export const deleteBet = async (id: number): Promise<ApiResponse<Bet[]>> => {
+  if (!id) {
+    return {
+      success: false,
+      error: "Invalid call.",
+    };
+  }
+
+  try {
+    const response = await fetch(
+      `${process.env.NEXT_PUBLIC_API_URL}${BETS_API_URL}/${id}`,
+      {
+        method: "DELETE",
+        headers: {
+          ...(await getSessionHeaders()),
+        },
+      },
+    );
+
+    const result: ApiResponse<Bet[]> = await response.json();
+
+    if (!response.ok) {
+      return {
+        success: false,
+        error: result.message || "Failed to update bet status.",
+      };
+    }
+
+    return result;
+  } catch (error) {
+    console.error("Error deleting bet: ", error);
+    return {
+      success: false,
+      error: "Error deleting bet, try again.",
+    };
+  }
+};
+
 // ------------
 // User tippers/categories/bookmakers
 // ------------

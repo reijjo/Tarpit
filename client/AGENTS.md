@@ -3,14 +3,14 @@
 ## Commands
 
 - Start the frontend: `bun run dev`
-- Run unit tests: `bun test`
+- Run unit tests: `bun run test`
 - Run e2e tests: `bun run test:e2e`
 
 ## Working style
 
 - After making changes, run both unit and end-to-end tests.
 - Only modify files and tests relevant to the current task.
-- If a test fails, check whether your changes caused it. Ask for help if the investigation becomes too complicated.
+- If a test fails, determine whether your changes caused it. Fix failures caused by your changes before finishing; report unrelated pre-existing failures without masking them. Ask for help if the investigation becomes too complicated.
 
 ## Architecture
 

@@ -1,5 +1,7 @@
 import styles from "./SummaryCards.module.css";
 
+import { ChartNoAxesCombined, Coins, List, Percent } from "lucide-react";
+
 import { getSummary } from "@/lib/services/dashboard";
 
 export default async function SummaryCards() {
@@ -21,13 +23,51 @@ export default async function SummaryCards() {
 
   return (
     <section className={styles.small_cards}>
-      <p>Number of bets: {totalBets}</p>
-      <p>Settled stake: {stake}u</p>
-      <p>
-        Return:{" "}
-        {returnPercentage === null ? "—" : `${returnPercentage.toFixed(2)}%`}
-      </p>
-      <p>Total profit: {profit.toFixed(2)}u</p>
+      <div className={styles.card_content}>
+        <div className={styles.card_info}>
+          <List size={34} />
+          <div className={styles.card_details}>
+            <p className={`${styles.card_number} font-nums`}>{totalBets}</p>
+            <p className={styles.card_what}>Number of bets</p>
+          </div>
+        </div>
+      </div>
+
+      <div className={styles.card_content}>
+        <div className={styles.card_info}>
+          <Coins size={34} />
+          <div className={styles.card_details}>
+            <p className={`${styles.card_number} font-nums`}>{stake}u</p>
+            <p className={styles.card_what}>Settled stake</p>
+          </div>
+        </div>
+      </div>
+
+      <div className={styles.card_content}>
+        <div className={styles.card_info}>
+          <Percent size={34} />
+          <div className={styles.card_details}>
+            <p className={`${styles.card_number} font-nums`}>
+              {returnPercentage === null
+                ? "—"
+                : `${returnPercentage.toFixed(2)}%`}
+            </p>
+            <p className={styles.card_what}>Return %</p>
+          </div>
+        </div>
+      </div>
+
+      <div className={styles.card_content}>
+        <div className={styles.card_info}>
+          <ChartNoAxesCombined size={34} />
+          <div className={styles.card_details}>
+            <p className={`${styles.card_number} font-nums`}>
+              {profit.toFixed(2)}u
+            </p>
+            <p className={styles.card_what}>Total profit</p>
+          </div>
+        </div>
+      </div>
     </section>
   );
 }
