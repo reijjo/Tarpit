@@ -72,10 +72,10 @@ test("shows Changes summary for bet and leg edits, and ignores status changes", 
 
   fireEvent.change(screen.getByLabelText("stake"), { target: { value: "2" } });
   expect(screen.getByText("Changes:")).toBeTruthy();
-  expect(screen.getByText("stake 1 → 2")).toBeTruthy();
+  expect(screen.getByText("Stake: 1 → 2")).toBeTruthy();
 
   fireEvent.change(screen.getByLabelText("Odds"), { target: { value: "2.1" } });
-  expect(screen.getByText("odds 1.85 → 2.1")).toBeTruthy();
+  expect(screen.getByText("Odds: 1.85 → 2.1")).toBeTruthy();
 
   rerender(
     <ModifyBetModal

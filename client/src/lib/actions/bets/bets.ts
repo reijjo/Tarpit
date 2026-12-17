@@ -14,7 +14,12 @@ import type {
   ModifyBetState,
   ModifyBetValues,
 } from "@/lib/forms/modifybet-state";
-import { addNewBet, modifyBet, modifyBetLeg } from "@/lib/services/bets";
+import {
+  addNewBet,
+  deleteBet,
+  modifyBet,
+  modifyBetLeg,
+} from "@/lib/services/bets";
 import { ApiResponse } from "@/lib/types/api";
 import { Bet, BetType, FinalType, UpdateBetData } from "@/lib/types/bets";
 import type { BetSelection } from "@/lib/types/bets";
@@ -519,4 +524,15 @@ export const modifyBetForm = async (
     values,
     errors: {},
   };
+};
+
+export const removeBet = async (id: number) => {
+  const result = await deleteBet(id);
+
+  if (result.success) {
+    revalidatePath("/bets");
+    revalidatePath(`/bets/${id}`);
+  }
+
+  return result;
 };

@@ -21,6 +21,11 @@ const mockModifyBetLeg = mock(async () => ({
   success: true,
   message: "Updated!",
 }));
+const mockDeleteBet = mock(async () => ({
+  success: true,
+  data: [],
+  message: "Deleted!",
+}));
 
 mock.module("next/cache", () => ({
   revalidatePath: mockRevalidatePath,
@@ -28,11 +33,12 @@ mock.module("next/cache", () => ({
 
 mock.module("@/lib/services/bets", () => ({
   addNewBet: mockAddNewBet,
+  deleteBet: mockDeleteBet,
   modifyBet: mockModifyBet,
   modifyBetLeg: mockModifyBetLeg,
 }));
 
-const { addBet, modifyBetForm } = await import("./bets");
+const { addBet, modifyBetForm, removeBet } = await import("./bets");
 
 const existingLeg = {
   id: "leg-1",
@@ -313,5 +319,38 @@ describe("modifyBetForm", () => {
         },
       ],
     });
+  });
+});
+
+describe("removeBet", () => {
+  beforeEach(() => {
+    mockDeleteBet.mockClear();
+    mockDeleteBet.mockImplementation(async () => ({
+      success: true,
+      data: [],
+      message: "Deleted!",
+    }));
+    mockRevalidatePath.mockClear();
+  });
+
+  test("returns successful delete result and revalidates bet paths", async () => {
+    const result = await removeBet(1);
+
+    expect(result.success).toBe(true);
+    expect(mockDeleteBet).toHaveBeenCalledWith(1);
+    expect(mockRevalidatePath).toHaveBeenCalledWith("/bets");
+    expect(mockRevalidatePath).toHaveBeenCalledWith("/bets/1");
+  });
+
+  test("returns failed delete result without revalidating", async () => {
+    mockDeleteBet.mockImplementation(async () => ({
+      success: false,
+      error: "Delete failed.",
+    }));
+
+    const result = await removeBet(1);
+
+    expect(result).toEqual({ success: false, error: "Delete failed." });
+    expect(mockRevalidatePath).not.toHaveBeenCalled();
   });
 });

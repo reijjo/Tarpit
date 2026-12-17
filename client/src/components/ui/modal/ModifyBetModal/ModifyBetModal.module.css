@@ -46,9 +46,9 @@
 
 .modal_footer {
   display: flex;
-  justify-content: space-between;
-  align-items: flex-end;
-  gap: 1rem;
+  flex-direction: column;
+  gap: 0.85rem;
+  padding-top: 0.5rem;
 }
 
 .changes_summary {
@@ -65,7 +65,8 @@
 }
 
 .changes_list {
-  list-style: none;
+  list-style-type: disc;
+  list-style-position: inside;
   margin: 0;
   padding: 0;
   display: flex;
@@ -85,21 +86,21 @@
   font-weight: 500;
 }
 
-.modal_actions {
-  display: flex;
-  justify-content: flex-end;
-  gap: 0.75rem;
-  margin-left: auto;
-  flex-shrink: 0;
-}
-
 @media (max-width: 500px) {
   .modify_bet {
     grid-template-columns: 1fr;
   }
 
-  .modal_footer {
-    flex-direction: column;
+  .footer_bar {
+    flex-direction: column-reverse;
     align-items: stretch;
+  }
+
+  .modal_actions {
+    margin-left: 0;
+  }
+
+  .delete_zone {
+    align-items: flex-start;
   }
 }

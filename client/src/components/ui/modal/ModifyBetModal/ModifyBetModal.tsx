@@ -7,7 +7,6 @@ import { useActionState, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 
 import StatusDropdown from "@/components/pages/bets/status-dropdown/StatusDropdown";
-import Button from "@/components/ui/button/Button";
 import Notification from "@/components/ui/notification/Notification";
 import { modifyBetForm } from "@/lib/actions/bets/bets";
 import {
@@ -21,6 +20,7 @@ import { FINAL_TYPE_LABELS, getOptionName } from "@/lib/utils/bet-options";
 
 import Datalist from "../../inputs/Datalist";
 import PrefixSuffixInput from "../../inputs/PrefixSuffixInput";
+import ModifyBetFooter from "./ModifyBetFooter";
 import ModifyBetLegItem from "./ModifyBetLegItem";
 
 type ModifyBetModalProps = {
@@ -30,6 +30,31 @@ type ModifyBetModalProps = {
   onStatusChange: (status: BetStatus) => void;
   onClose: () => void;
 };
+
+function formatChangeLabel(entry: string): string {
+  const trimmed = entry.trim();
+  if (!trimmed) return trimmed;
+
+  const colonIndex = trimmed.indexOf(":");
+  if (colonIndex !== -1) {
+    const label = trimmed.slice(0, colonIndex).trim();
+    const rest = trimmed.slice(colonIndex + 1).trim();
+    const capLabel = label.charAt(0).toUpperCase() + label.slice(1);
+    return rest ? `${capLabel}: ${rest}` : `${capLabel}:`;
+  }
+
+  const arrowMatch = trimmed.match(
+    /^(stake|bookmaker|tipper|category|bet type|home team|away team|date|odds|livebet|selection)\s+(.+?)\s*(->|→)\s*(.+)$/i,
+  );
+  if (arrowMatch) {
+    const [, rawLabel, previousValue, arrow, nextValue] = arrowMatch;
+    const capLabel =
+      rawLabel.trim().charAt(0).toUpperCase() + rawLabel.trim().slice(1);
+    return `${capLabel}: ${previousValue.trim()} ${arrow} ${nextValue.trim()}`;
+  }
+
+  return trimmed.charAt(0).toUpperCase() + trimmed.slice(1);
+}
 
 export default function ModifyBetModal({
   bet,
@@ -184,18 +209,18 @@ export default function ModifyBetModal({
             {betChanges.length > 0 && (
               <ul className={styles.changes_list}>
                 {betChanges.map((change) => (
-                  <li key={change}>{change}</li>
+                  <li key={change}>{formatChangeLabel(change)}</li>
                 ))}
               </ul>
             )}
             {legChanges.map((group) => (
               <div key={group.header} className={styles.leg_changes_group}>
                 <span className={styles.leg_changes_header}>
-                  {group.header}
+                  {formatChangeLabel(group.header)}
                 </span>
                 <ul className={styles.changes_list}>
                   {group.items.map((item) => (
-                    <li key={item}>{item}</li>
+                    <li key={item}>{formatChangeLabel(item)}</li>
                   ))}
                 </ul>
               </div>
@@ -203,20 +228,7 @@ export default function ModifyBetModal({
           </div>
         )}
 
-        <div className={styles.modal_actions}>
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            onClick={onClose}
-            disabled={isPending}
-          >
-            Cancel
-          </Button>
-          <Button type="submit" size="sm" disabled={isPending}>
-            {isPending ? "Saving..." : "Save Changes"}
-          </Button>
-        </div>
+        <ModifyBetFooter isPending={isPending} onClose={onClose} id={bet.id} />
       </div>
     </form>
   );

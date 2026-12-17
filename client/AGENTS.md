@@ -10,7 +10,7 @@
 
 - After making changes, run both unit and end-to-end tests.
 - Only modify files and tests relevant to the current task.
-- If a test fails, check whether your changes caused it. Ask for help if the investigation becomes too complicated.
+- If a test fails, determine whether your changes caused it. Fix failures caused by your changes before finishing; report unrelated pre-existing failures without masking them. Ask for help if the investigation becomes too complicated.
 
 ## Architecture
 
