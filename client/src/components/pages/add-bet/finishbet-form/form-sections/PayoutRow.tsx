@@ -34,7 +34,7 @@ export default function PayoutRow({
             label={line}
             checked={stake === line.split("u")[0]}
             onChange={() => setStake(line.split("u")[0])}
-            labelSize="sm"
+            size="sm"
           />
         ))}
       </div>

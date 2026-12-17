@@ -1,0 +1,21 @@
+.recent {
+  border: 1px solid var(--card-b);
+  border-top-color: var(--card-bt);
+  border-radius: var(--radius-md);
+  padding: 0.5rem 1rem;
+  box-shadow: var(--shadow-sm);
+  background-color: var(--primary-xdark);
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+
+  &:hover {
+    border-color: var(--card-bt);
+  }
+}
+
+.recent_content {
+  display: grid;
+  place-items: center;
+  height: 100%;
+}

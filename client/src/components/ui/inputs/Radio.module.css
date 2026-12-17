@@ -25,7 +25,8 @@
 
 /* Sizes */
 .sm {
-  padding: 0.25rem 1rem;
+  padding: 0.35rem 0.75rem;
+  font-size: var(--text-sm);
 }
 .md {
   padding: 0.5rem 2rem;
