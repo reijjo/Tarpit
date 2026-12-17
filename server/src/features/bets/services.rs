@@ -2,7 +2,9 @@ use super::validators::validate_selections;
 use super::{
     bookmakers::repository::find_user_bookmakers,
     categories::repository::find_user_categories,
-    repository::{create_bet, find_user_bet_legs, find_user_bets, update_bet, update_bet_leg},
+    repository::{
+        create_bet, delete_bet, find_user_bet_legs, find_user_bets, update_bet, update_bet_leg,
+    },
     tippers::repository::find_user_tippers,
     types::{
         Bet, BetLeg, BetLegRequest, BetOptions, BetRequest, UpdateBetLegRequest, UpdateBetRequest,
@@ -174,6 +176,18 @@ pub async fn update_user_bet_leg(
     Ok(leg)
 }
 
+pub async fn delete_user_bet(db: &PgPool, user_id: i64, bet_id: i64) -> Result<(), AppError> {
+    let deleted = delete_bet(db, user_id, bet_id).await?;
+
+    if !deleted {
+        return Err(AppError::NotFound(ErrorDetails {
+            error: "BET_NOT_FOUND".to_string(),
+            message: Some("Bet not found.".to_string()),
+        }));
+    }
+
+    Ok(())
+}
 // ------------
 // Helpers
 // ------------

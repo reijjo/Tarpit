@@ -16,7 +16,10 @@ use crate::{
 };
 
 use super::{
-    services::{create_user_bet, get_user_bet_options, update_user_bet, update_user_bet_leg},
+    services::{
+        create_user_bet, delete_user_bet, get_user_bet_options, update_user_bet,
+        update_user_bet_leg,
+    },
     types::{BetRequest, UpdateBetLegRequest, UpdateBetRequest},
 };
 
@@ -113,6 +116,24 @@ pub async fn update_bet_leg(
         Json(ApiResponse::success(
             leg,
             Some("Bet leg updated successfully.".to_string()),
+        )),
+    ))
+}
+
+pub async fn delete_bet_handler(
+    State(state): State<AppState>,
+    session: Session,
+    Path(bet_id): Path<i64>,
+) -> Result<impl IntoResponse, AppError> {
+    let user_id = get_session_user_id(&session).await?;
+
+    delete_user_bet(&state.db, user_id, bet_id).await?;
+
+    Ok((
+        StatusCode::OK,
+        Json(ApiResponse::success(
+            (),
+            Some("Bet deleted successfully.".to_string()),
         )),
     ))
 }

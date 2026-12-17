@@ -199,7 +199,7 @@ export const modifyBetLeg = async (
   }
 };
 
-export const deleteBet = async (id: number): Promise<ApiResponse<Bet[]>> => {
+export const deleteBet = async (id: number): Promise<ApiResponse> => {
   if (!id) {
     return {
       success: false,
@@ -218,12 +218,12 @@ export const deleteBet = async (id: number): Promise<ApiResponse<Bet[]>> => {
       },
     );
 
-    const result: ApiResponse<Bet[]> = await response.json();
+    const result: ApiResponse = await response.json();
 
     if (!response.ok) {
       return {
         success: false,
-        error: result.message || "Failed to update bet status.",
+        error: result.message || "Failed to delete bet.",
       };
     }
 
