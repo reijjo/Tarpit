@@ -1,5 +1,6 @@
 import type { BetStatus, BetType } from "@/lib/types/bets";
 import type { BetLeg } from "@/lib/types/bets";
+import type { DashboardPeriod, RecentBet } from "@/lib/types/dashboard";
 
 export const formatBetType = (betType: BetType): string => {
   return betType
@@ -8,31 +9,33 @@ export const formatBetType = (betType: BetType): string => {
     .join("");
 };
 
+export const getProfit = (
+  stake: number,
+  odds: number,
+  status: BetStatus,
+): number => {
+  const potentialProfit = stake * (odds - 1);
+
+  switch (status) {
+    case "won":
+      return potentialProfit;
+    case "lost":
+      return -stake;
+    case "half_won":
+      return potentialProfit / 2;
+    case "half_lost":
+      return -stake / 2;
+    default:
+      return 0;
+  }
+};
+
 export const calculateProfit = (
   stake: number,
   odds: number,
   status: BetStatus,
 ): string => {
-  const potentialProfit = stake * (odds - 1);
-  let profit = 0;
-
-  switch (status) {
-    case "won":
-      profit = potentialProfit;
-      break;
-    case "lost":
-      profit = -stake;
-      break;
-    case "half_won":
-      profit = potentialProfit / 2;
-      break;
-    case "half_lost":
-      profit = -stake / 2;
-      break;
-    case "push":
-      profit = 0;
-      break;
-  }
+  const profit = getProfit(stake, odds, status);
 
   return `${profit > 0 ? "+" : ""}${profit.toFixed(2)}u`;
 };
@@ -141,4 +144,67 @@ export const parseLeague = (name: string): string => {
   }
 
   return name;
+};
+
+export const filterBetsByPeriod = (
+  bets: RecentBet[],
+  period: DashboardPeriod,
+): RecentBet[] => {
+  const today = new Date();
+  const start = new Date(today);
+  const end = new Date(today);
+
+  switch (period) {
+    case "yesterday":
+      start.setDate(start.getDate() - 1);
+      end.setDate(end.getDate() - 1);
+      break;
+    case "7days":
+      start.setDate(start.getDate() - 6);
+      break;
+    case "30days":
+      start.setDate(start.getDate() - 29);
+      break;
+  }
+
+  const startDate = start.toLocaleDateString("sv-SE");
+  const endDate = end.toLocaleDateString("sv-SE");
+
+  return bets.filter(
+    (bet) => bet.eventDate >= startDate && bet.eventDate <= endDate,
+  );
+};
+
+export const calculatePerformance = (bets: RecentBet[]) => {
+  const settled = bets.filter((bet) => bet.status !== "pending");
+
+  const won = settled.filter(
+    (bet) => bet.status === "won" || bet.status === "half_won",
+  ).length;
+
+  const lost = settled.filter(
+    (bet) => bet.status === "lost" || bet.status === "half_lost",
+  ).length;
+
+  const stake = settled.reduce((sum, bet) => sum + Number(bet.stake), 0);
+
+  const profit = settled.reduce(
+    (sum, bet) =>
+      sum + getProfit(Number(bet.stake), Number(bet.finalOdds), bet.status),
+    0,
+  );
+
+  const totalOdds = bets.reduce((sum, bet) => sum + Number(bet.finalOdds), 0);
+
+  return {
+    profit,
+    roi: stake > 0 ? (profit / stake) * 100 : null,
+    winRate: won + lost > 0 ? (won / (won + lost)) * 100 : null,
+    averageOdds: bets.length > 0 ? totalOdds / bets.length : null,
+    totalBets: bets.length,
+    won,
+    lost,
+    pending: bets.length - settled.length,
+    push: settled.length - won - lost,
+  };
 };

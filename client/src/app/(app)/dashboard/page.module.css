@@ -25,7 +25,8 @@
   display: grid;
   gap: 1rem;
 
-  & p {
+  /* & p,
+  div {
     border: 1px solid var(--card-b);
     border-top-color: var(--card-bt);
     border-radius: var(--radius-md);
@@ -36,11 +37,33 @@
     &:hover {
       transform: translateY(-2px);
     }
-  }
+  } */
 }
 
 .summary_win_cards {
   grid-template-columns: 2fr 1fr;
+}
+
+.recent_summary_wrapper,
+.pizza_wrapper,
+.monthly_wrapper,
+.latest_wrapper {
+  border: 1px solid var(--card-b);
+  border-top-color: var(--card-bt);
+  border-radius: var(--radius-md);
+  padding: 0.5rem 1rem;
+  box-shadow: var(--shadow-sm);
+  background-color: var(--primary-xdark);
+
+  &:hover {
+    border-color: var(--card-bt);
+  }
+}
+
+.performance {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
 }
 
 .monthly_latest_cards {
