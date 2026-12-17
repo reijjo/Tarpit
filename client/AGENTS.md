@@ -3,7 +3,7 @@
 ## Commands
 
 - Start the frontend: `bun run dev`
-- Run unit tests: `bun test`
+- Run unit tests: `bun run test`
 - Run e2e tests: `bun run test:e2e`
 
 ## Working style

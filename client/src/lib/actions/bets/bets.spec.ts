@@ -5,6 +5,8 @@ import {
   initialModifyBetState,
   type ModifyBetState,
 } from "@/lib/forms/modifybet-state";
+import type { ApiResponse } from "@/lib/types/api";
+import type { Bet } from "@/lib/types/bets";
 
 import { redirectMock } from "../../../../test-setup";
 
@@ -21,7 +23,7 @@ const mockModifyBetLeg = mock(async () => ({
   success: true,
   message: "Updated!",
 }));
-const mockDeleteBet = mock(async () => ({
+const mockDeleteBet = mock(async (): Promise<ApiResponse<Bet[]>> => ({
   success: true,
   data: [],
   message: "Deleted!",
