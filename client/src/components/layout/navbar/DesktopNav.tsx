@@ -28,6 +28,13 @@ export default function DesktopNav({ user, closeMenu }: DesktopNavProps) {
       <div className={`${styles.btn_group} ${styles.nav_links}`}>
         {user ? (
           <>
+            <LinkButton
+              href="/bets/add"
+              size="xs"
+              style={{ fontWeight: "600" }}
+            >
+              Add Bet
+            </LinkButton>
             <Button
               className={styles.user_menu_button}
               popoverTarget="user-menu"

@@ -42,11 +42,6 @@ const loggedLinks = [
     desc: "bets",
     icon: List,
   },
-  {
-    to: "/bets/add",
-    desc: "add bet",
-    icon: Plus,
-  },
 ];
 
 export default function NavLinks({ closeMenu, user }: NavLinksProps) {

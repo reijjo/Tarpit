@@ -47,6 +47,7 @@ export default function RecentPerformance({ bets }: RecentPerformanceProps) {
           />
         ))}
       </div>
+
       <div className={styles.stats_grid}>
         <div className={styles.stat}>
           <p>Net profit</p>

@@ -7,7 +7,7 @@ import Link, { type LinkProps } from "next/link";
 type LinkButtonProps = LinkProps &
   Omit<ComponentProps<"a">, keyof LinkProps> & {
     variant?: "cta" | "outline" | "danger";
-    size?: "sm" | "md" | "lg";
+    size?: "xs" | "sm" | "md" | "lg";
     href: LinkProps["href"];
   };
 

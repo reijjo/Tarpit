@@ -48,7 +48,7 @@ pub async fn get_recent_sql(db: &PgPool, user_id: i64) -> Result<Vec<RecentBet>,
 							WHERE b.user_id = $1
 							GROUP BY b.id
 							HAVING MAX(bl.event_date)
-									BETWEEN CURRENT_DATE - 29 AND CURRENT_DATE
+									BETWEEN CURRENT_DATE - 89 AND CURRENT_DATE
 							ORDER BY event_date DESC;",
     )
     .bind(user_id)
