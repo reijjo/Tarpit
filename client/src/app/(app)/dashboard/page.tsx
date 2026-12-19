@@ -4,6 +4,7 @@ import { Suspense } from "react";
 
 import { redirect } from "next/navigation";
 
+import History from "@/components/pages/dashboard/History/History";
 import RecentBets from "@/components/pages/dashboard/RecentBets/RecentBets";
 import SummaryCards from "@/components/pages/dashboard/SummaryCards";
 import Loading from "@/components/ui/loading/Loading";
@@ -24,20 +25,21 @@ export default async function Dashboard() {
             <SummaryCards />
           </Suspense>
 
-          <section className={styles.summary_win_cards}>
-            {/* <div className={styles.recent_summary_wrapper}> */}
+          <section className={styles.summary_history_cards}>
             <Suspense fallback={<Loading text="Loading recent bets..." />}>
               <RecentBets />
             </Suspense>
-            {/* </div> */}
+
+            <Suspense fallback={<Loading text="Loading bets history..." />}>
+              <History />
+            </Suspense>
+          </section>
+
+          <section className={styles.win_latest_cards}>
             <div className={styles.pizza_wrapper}>
               <h2 className="h5-style">Win %</h2>
             </div>
-          </section>
-          <section className={styles.monthly_latest_cards}>
-            <div className={styles.monthly_wrapper}>
-              <h2 className="h5-style">Monthly results</h2>
-            </div>
+
             <div className={styles.latest_wrapper}>
               <h2 className="h5-style">Latest bets</h2>
               3Latest bets (stake, finaltype, odds, profit (pending if pending))

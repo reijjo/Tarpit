@@ -208,3 +208,34 @@ export const calculatePerformance = (bets: RecentBet[]) => {
     push: settled.length - won - lost,
   };
 };
+
+export const calculateProfitHistory = (bets: RecentBet[]) => {
+  const dailyProfits = new Map<string, number>();
+
+  for (const bet of bets) {
+    if (bet.status === "pending") continue;
+
+    const profit = getProfit(
+      Number(bet.stake),
+      Number(bet.finalOdds),
+      bet.status,
+    );
+
+    const current = dailyProfits.get(bet.eventDate) ?? 0;
+
+    dailyProfits.set(bet.eventDate, current + profit);
+  }
+
+  let cumulativeProfit = 0;
+
+  return [...dailyProfits.entries()]
+    .sort(([a], [b]) => a.localeCompare(b))
+    .map(([date, profit]) => {
+      cumulativeProfit += profit;
+
+      return {
+        date,
+        profit: Number(cumulativeProfit.toFixed(2)),
+      };
+    });
+};
