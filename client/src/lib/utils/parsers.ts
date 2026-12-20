@@ -98,6 +98,32 @@ export const formatStoredSelection = (
   return selection;
 };
 
+const SINGLE_LINE_TYPES = new Set<BetType>([
+  "moneyline",
+  "three_way",
+  "handicap",
+  "other",
+  "correct_score",
+]);
+
+export const formatBetLegSelection = (leg: BetLeg): string => {
+  const selections = leg.selections
+    .map((selection) => formatStoredSelection(leg.betType, selection.selection))
+    .join(", ");
+
+  if (SINGLE_LINE_TYPES.has(leg.betType)) return selections;
+
+  if (leg.betType === "over") {
+    return `${leg.homeTeam} / ${leg.awayTeam} - o${selections.replace(/^(over|o)\s*/i, "")}`;
+  }
+
+  if (leg.betType === "under") {
+    return `${leg.homeTeam} / ${leg.awayTeam} - u${selections.replace(/^(under|u)\s*/i, "")}`;
+  }
+
+  return `${leg.homeTeam} / ${leg.awayTeam} - ${selections}`;
+};
+
 export const resolveSelectedOption = (
   type: BetType,
   selection: string,

@@ -17,8 +17,12 @@ use crate::features::bets::tippers::repository::find_or_create_user_tipper;
 
 use sqlx::PgPool;
 
-pub async fn get_user_bets(db: &PgPool, user_id: i64) -> Result<Vec<Bet>, AppError> {
-    let bets = find_user_bets(db, user_id).await.map_err(|err| {
+pub async fn get_user_bets(
+    db: &PgPool,
+    user_id: i64,
+    limit: Option<i64>,
+) -> Result<Vec<Bet>, AppError> {
+    let bets = find_user_bets(db, user_id, limit).await.map_err(|err| {
         tracing::error!("Failed to fetch bets: {err}");
 
         AppError::Internal(ErrorDetails {

@@ -7,18 +7,34 @@ use sqlx::{PgPool, Postgres, Transaction};
 // ------------
 // GET
 // ------------
-pub async fn find_user_bets(db: &PgPool, user_id: i64) -> Result<Vec<Bet>, sqlx::Error> {
+pub async fn find_user_bets(
+    db: &PgPool,
+    user_id: i64,
+    limit: Option<i64>,
+) -> Result<Vec<Bet>, sqlx::Error> {
     let mut bets = sqlx::query_as::<_, Bet>(
         "SELECT *
 		FROM bets
 		WHERE user_id = $1
-		ORDER BY created_at DESC, id DESC",
+		ORDER BY created_at DESC, id DESC
+		LIMIT $2",
     )
     .bind(user_id)
+    .bind(limit)
     .fetch_all(db)
     .await?;
 
-    let legs = find_user_bet_legs(db, user_id).await?;
+    let bet_ids: Vec<i64> = bets.iter().map(|bet| bet.id).collect();
+
+    let legs = sqlx::query_as::<_, BetLeg>(
+        "SELECT *
+     FROM bet_legs
+     WHERE bet_id = ANY($1)
+     ORDER BY id",
+    )
+    .bind(&bet_ids)
+    .fetch_all(db)
+    .await?;
 
     for leg in legs {
         if let Some(bet) = bets.iter_mut().find(|bet| bet.id == leg.bet_id) {
