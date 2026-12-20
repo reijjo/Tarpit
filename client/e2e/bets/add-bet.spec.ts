@@ -1,4 +1,4 @@
-import { expect, test, type Page } from "@playwright/test";
+import { type Page, expect, test } from "@playwright/test";
 
 import { loginUser, registerUser } from "../helpers/auth";
 import { clearDatabase } from "../helpers/database";
@@ -8,7 +8,9 @@ async function addValidLeg(page: Page, homeTeam = "HJK") {
   await page.getByLabel("Away Team").fill("KuPS");
   await page.getByLabel("Sport/League").fill("Veikkausliiga");
   await page.getByLabel("Odds").fill("2.5");
-  await page.getByText(`${homeTeam.trim() || "Home"} ML`, { exact: true }).click();
+  await page
+    .getByText(`${homeTeam.trim() || "Home"} ML`, { exact: true })
+    .click();
   await page.getByRole("button", { name: "Continue" }).click();
 }
 
@@ -62,12 +64,7 @@ async function createBetAndCheckType(
   await page.goto("/bets/add");
 
   for (const [index, betType] of legs.entries()) {
-    await addLeg(
-      page,
-      betType,
-      `Team ${index + 1}`,
-      index < legs.length - 1,
-    );
+    await addLeg(page, betType, `Team ${index + 1}`, index < legs.length - 1);
   }
 
   await expect(
@@ -80,9 +77,9 @@ async function createBetAndCheckType(
   await page.getByRole("button", { name: "Add Bet" }).click();
 
   await expect(page).toHaveURL(/\/bets$/);
-  await expect(
-    page.getByText(finalTypeLabel, { exact: true }),
-  ).toHaveCount(matchingCardsAfterSave);
+  await expect(page.getByText(finalTypeLabel, { exact: true })).toHaveCount(
+    matchingCardsAfterSave,
+  );
 }
 
 test.describe("Add bet form", () => {
@@ -189,6 +186,55 @@ test.describe("Add bet form", () => {
     ).toBeVisible();
   });
 
+  test("continues after correcting a one-selection Bet Builder", async ({
+    page,
+  }) => {
+    await page.getByLabel("Home Team").fill("HJK");
+    await page.getByLabel("Away Team").fill("KuPS");
+    await page.getByLabel("bet type").selectOption("bet_builder");
+    await page.getByLabel("Odds").fill("2.5");
+    const draft = page.getByPlaceholder("e.g LeBron 20+ points");
+    await draft.fill("HJK to win");
+    await page.getByRole("button", { name: "Add", exact: true }).click();
+    await page.getByRole("button", { name: "Continue" }).click();
+    await expect(
+      page.getByText(
+        "Bet Builder requires 2+ selections, other bets exactly 1",
+      ),
+    ).toBeVisible();
+
+    await draft.fill("Over 2.5 goals");
+    await page.getByRole("button", { name: "Add", exact: true }).click();
+    await page.getByRole("button", { name: "Continue" }).click();
+    await expect(
+      page.getByRole("heading", { name: "Finish Bet" }),
+    ).toBeVisible();
+  });
+
+  test("does not restore a failed Moneyline selection into Bet Builder", async ({
+    page,
+  }) => {
+    await page.getByLabel("Home Team").fill("HJK");
+    await page.getByLabel("Away Team").fill("KuPS");
+    await page.getByLabel("Odds").fill("2.5");
+    await page.getByLabel("bet type").selectOption("bet_builder");
+    await page.getByLabel("bet type").selectOption("moneyline");
+    await page.getByText("HJK ML", { exact: true }).click();
+    await page.getByLabel("Home Team").fill("A");
+    await page.getByRole("button", { name: "Continue" }).click();
+    await expect(
+      page.getByText("Min 2 characters", { exact: true }),
+    ).toBeVisible();
+
+    await page.getByLabel("bet type").selectOption("bet_builder");
+    await expect(
+      page.getByRole("button", { name: "Remove A ML", exact: true }),
+    ).toHaveCount(0);
+    await expect(
+      page.getByText("No selection yet.", { exact: true }),
+    ).toBeVisible();
+  });
+
   test("shows final types for Bet Builder and Correct Score combinations", async ({
     page,
   }) => {
@@ -205,12 +251,7 @@ test.describe("Add bet form", () => {
       1,
     );
     await createBetAndCheckType(page, ["moneyline"], "Single", 1);
-    await createBetAndCheckType(
-      page,
-      ["correct_score"],
-      "Single",
-      2,
-    );
+    await createBetAndCheckType(page, ["correct_score"], "Single", 2);
     await createBetAndCheckType(
       page,
       ["correct_score", "correct_score"],

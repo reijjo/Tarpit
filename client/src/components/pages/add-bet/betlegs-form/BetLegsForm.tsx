@@ -1,6 +1,12 @@
 import styles from "../AddBetForm.module.css";
 
-import { useEffect, useRef, useState } from "react";
+import {
+  type FormEvent,
+  startTransition,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
 
 import Notification from "@/components/ui/notification/Notification";
 import { AddBetState } from "@/lib/forms/addbet-state";
@@ -89,10 +95,20 @@ export default function BetLegsForm({
     });
   };
 
+  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+    // React's automatic action reset also resets the controlled bet-type select.
+    // Keep the draft on validation failure; the effect above resets on success.
+    event.preventDefault();
+    const submitter = (event.nativeEvent as SubmitEvent).submitter;
+    const formData = new FormData(event.currentTarget, submitter);
+    startTransition(() => formAction(formData));
+  };
+
   return (
     <form
       className={styles.add_form}
       action={formAction}
+      onSubmit={handleSubmit}
       ref={formRef}
       key={editLegId ?? "new-leg"}
     >
@@ -121,7 +137,9 @@ export default function BetLegsForm({
         type={betType}
         home={teams.homeTeam}
         away={teams.awayTeam}
-        initialSelections={currentLeg.selections}
+        initialSelections={
+          currentLeg.betType === betType ? currentLeg.selections : []
+        }
         initialLivebet={currentLeg.livebet}
         inputError={state.errors.selections}
       />
