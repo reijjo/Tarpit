@@ -1,15 +1,19 @@
-import type { BetStatus } from "@/lib/types/bets";
+import type { BetStatus, FinalType } from "@/lib/types/bets";
 
 export type DashboardSummary = {
   totalBets: number;
   totalStake: number;
   totalProfit: number;
+  won: number;
+  lost: number;
+  push: number;
 };
 
 export type RecentBet = {
   id: number;
   stake: string;
   finalOdds: string;
+  finalType: FinalType;
   status: BetStatus;
   freebet: boolean;
   eventDate: string;

@@ -1,7 +1,6 @@
-import styles from "./History.module.css";
-
 import { getRecentBets } from "@/lib/services/dashboard";
 
+import cardStyles from "../DashboardCard.module.css";
 import HistoryContent from "./HistoryContent";
 
 export default async function History() {
@@ -9,9 +8,9 @@ export default async function History() {
 
   if (!response.success) {
     return (
-      <div className={styles.history}>
+      <div className={`${cardStyles.card} ${cardStyles.stack}`}>
         <h2 className="h5-style">90-day profit history</h2>
-        <p className={styles.history_content}>Could not history.</p>
+        <p className={cardStyles.content}>Could not load history.</p>
       </div>
     );
   }

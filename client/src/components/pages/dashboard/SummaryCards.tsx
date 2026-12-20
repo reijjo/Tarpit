@@ -1,3 +1,4 @@
+import cardStyles from "./DashboardCard.module.css";
 import styles from "./SummaryCards.module.css";
 
 import { ChartNoAxesCombined, Coins, List, Percent } from "lucide-react";
@@ -23,17 +24,17 @@ export default async function SummaryCards() {
 
   return (
     <section className={styles.small_cards}>
-      <div className={styles.card_content}>
+      <div className={`${styles.card_content} ${cardStyles.card}`}>
         <div className={styles.card_info}>
           <List size={34} />
           <div className={styles.card_details}>
             <p className={`${styles.card_number} font-nums`}>{totalBets}</p>
-            <p className={styles.card_what}>Number of bets</p>
+            <p className={styles.card_what}>Total bets</p>
           </div>
         </div>
       </div>
 
-      <div className={styles.card_content}>
+      <div className={`${styles.card_content} ${cardStyles.card}`}>
         <div className={styles.card_info}>
           <Coins size={34} />
           <div className={styles.card_details}>
@@ -43,7 +44,7 @@ export default async function SummaryCards() {
         </div>
       </div>
 
-      <div className={styles.card_content}>
+      <div className={`${styles.card_content} ${cardStyles.card}`}>
         <div className={styles.card_info}>
           <Percent size={34} />
           <div className={styles.card_details}>
@@ -57,7 +58,7 @@ export default async function SummaryCards() {
         </div>
       </div>
 
-      <div className={styles.card_content}>
+      <div className={`${styles.card_content} ${cardStyles.card}`}>
         <div className={styles.card_info}>
           <ChartNoAxesCombined size={34} />
           <div className={styles.card_details}>

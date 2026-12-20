@@ -10,7 +10,6 @@ import {
   House,
   LayoutDashboard,
   List,
-  Plus,
 } from "lucide-react";
 
 import { User } from "@/lib/types/user";

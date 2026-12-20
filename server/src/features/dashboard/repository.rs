@@ -23,7 +23,20 @@ pub async fn get_summary_sql(db: &PgPool, user_id: i64) -> Result<DashboardSumma
 									END
 							),
 							0
-					) AS total_profit
+					) AS total_profit,
+
+					 COUNT(*) FILTER (
+							WHERE status IN ('won', 'half_won')
+					) AS won,
+
+					COUNT(*) FILTER (
+							WHERE status IN ('lost', 'half_lost')
+					) AS lost,
+
+					COUNT(*) FILTER (
+							WHERE status = 'push'
+					) AS push
+
 			FROM bets
 			WHERE user_id = $1;",
     )
@@ -40,6 +53,7 @@ pub async fn get_recent_sql(db: &PgPool, user_id: i64) -> Result<Vec<RecentBet>,
 									b.id,
 									b.stake,
 									b.final_odds,
+									b.final_type,
 									b.status,
 									b.freebet,
 									MAX(bl.event_date) AS event_date

@@ -4,6 +4,8 @@ import styles from "./RecentPerformance.module.css";
 
 import { useState } from "react";
 
+import { Info } from "lucide-react";
+
 import Radio from "@/components/ui/inputs/Radio";
 import type { DashboardPeriod, RecentBet } from "@/lib/types/dashboard";
 import { calculatePerformance, filterBetsByPeriod } from "@/lib/utils/parsers";
@@ -26,11 +28,10 @@ const PERIOD_OPTIONS = Object.entries(PERIOD_LABELS) as [
 
 export default function RecentPerformance({ bets }: RecentPerformanceProps) {
   const [period, setPeriod] = useState<DashboardPeriod>("today");
+  const [showOddsInfo, setShowOddsInfo] = useState(false);
 
   const filteredBets = filterBetsByPeriod(bets, period);
   const stats = calculatePerformance(filteredBets);
-
-  console.log(period, filteredBets);
 
   return (
     <div className={styles.recent_performance}>
@@ -72,7 +73,29 @@ export default function RecentPerformance({ bets }: RecentPerformanceProps) {
         </div>
 
         <div className={styles.stat}>
-          <p>Average odds</p>
+          <div className={styles.stat_label}>
+            <p>Average odds</p>
+            <div className={styles.info_wrapper}>
+              <button
+                type="button"
+                className={styles.info_button}
+                aria-label="About average odds"
+                aria-expanded={showOddsInfo}
+                onClick={() => setShowOddsInfo((visible) => !visible)}
+                onBlur={() => setShowOddsInfo(false)}
+                onKeyDown={(event) => {
+                  if (event.key === "Escape") setShowOddsInfo(false);
+                }}
+              >
+                <Info size={16} aria-hidden="true" />
+              </button>
+              {showOddsInfo && (
+                <div className={styles.info_popover}>
+                  Excluding multi-scores
+                </div>
+              )}
+            </div>
+          </div>
           <span className="font-nums">
             {stats.averageOdds?.toFixed(2) ?? "—"}
           </span>

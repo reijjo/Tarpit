@@ -194,13 +194,19 @@ export const calculatePerformance = (bets: RecentBet[]) => {
     0,
   );
 
-  const totalOdds = bets.reduce((sum, bet) => sum + Number(bet.finalOdds), 0);
+  const oddsBets = bets.filter(
+    (bet) => bet.finalType !== "multiple_correct_scores",
+  );
+  const totalOdds = oddsBets.reduce(
+    (sum, bet) => sum + Number(bet.finalOdds),
+    0,
+  );
 
   return {
     profit,
     roi: stake > 0 ? (profit / stake) * 100 : null,
     winRate: won + lost > 0 ? (won / (won + lost)) * 100 : null,
-    averageOdds: bets.length > 0 ? totalOdds / bets.length : null,
+    averageOdds: oddsBets.length > 0 ? totalOdds / oddsBets.length : null,
     totalBets: bets.length,
     won,
     lost,

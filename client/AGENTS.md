@@ -8,7 +8,8 @@
 
 ## Working style
 
-- After making changes, run both unit and end-to-end tests.
+- After making changes, run the relevant unit tests and checks.
+- Run end-to-end tests when a change affects a flow they cover. Run the affected spec files; run the full suite when the change could affect multiple covered flows. Skip end-to-end tests when none cover the changed behavior.
 - Only modify files and tests relevant to the current task.
 - If a test fails, determine whether your changes caused it. Fix failures caused by your changes before finishing; report unrelated pre-existing failures without masking them. Ask for help if the investigation becomes too complicated.
 
