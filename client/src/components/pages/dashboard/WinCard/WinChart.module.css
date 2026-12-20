@@ -1,0 +1,75 @@
+.win_chart {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  width: 100%;
+}
+
+.chart_wrapper {
+  position: relative;
+  height: 230px;
+  min-width: 0;
+}
+
+.chart_center {
+  position: absolute;
+  inset: 0;
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.25rem;
+
+  pointer-events: none;
+  color: var(--text-light-muted);
+  font-size: var(--text-sm);
+}
+
+.win_rate {
+  font-size: 2rem;
+  color: var(--text-light);
+  line-height: 1.2;
+  transition: color 200ms ease;
+}
+
+.settled {
+  font-size: 0.75rem;
+  color: var(--text-light-muted);
+}
+
+.sector {
+  cursor: pointer;
+  transition: filter 200ms ease;
+
+  &:hover {
+    filter: drop-shadow(0 0 3px currentColor);
+  }
+}
+
+.legend {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+.legend_item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25rem;
+
+  font-size: var(--text-sm);
+  color: var(--text-light-muted);
+}
+
+.legend_value {
+  font-size: var(--text-xl);
+}
+
+.empty {
+  min-height: 230px;
+  display: grid;
+  place-items: center;
+  color: var(--text-light-muted);
+}

@@ -5,8 +5,10 @@ import { Suspense } from "react";
 import { redirect } from "next/navigation";
 
 import History from "@/components/pages/dashboard/History/History";
+import Latest from "@/components/pages/dashboard/Latest/Latest";
 import RecentBets from "@/components/pages/dashboard/RecentBets/RecentBets";
 import SummaryCards from "@/components/pages/dashboard/SummaryCards";
+import WinCard from "@/components/pages/dashboard/WinCard/WinCard";
 import Loading from "@/components/ui/loading/Loading";
 import { getCurrentUser } from "@/lib/services/auth";
 
@@ -36,14 +38,13 @@ export default async function Dashboard() {
           </section>
 
           <section className={styles.win_latest_cards}>
-            <div className={styles.pizza_wrapper}>
-              <h2 className="h5-style">Win %</h2>
-            </div>
+            <Suspense fallback={<Loading text="Loading pizzachart..." />}>
+              <WinCard />
+            </Suspense>
 
-            <div className={styles.latest_wrapper}>
-              <h2 className="h5-style">Latest bets</h2>
-              3Latest bets (stake, finaltype, odds, profit (pending if pending))
-            </div>
+            <Suspense fallback={<Loading text="Loading latest bets..." />}>
+              <Latest />
+            </Suspense>
           </section>
         </div>
       </div>

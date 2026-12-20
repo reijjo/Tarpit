@@ -8,7 +8,11 @@
 .recent_radio {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 1.5rem;
+  gap: 1rem;
+
+  @media (width <= 580px) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
 .stats_grid {
@@ -35,6 +39,49 @@
   & span {
     font-size: var(--text-xl);
   }
+}
+
+.stat_label {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.info_wrapper {
+  position: relative;
+}
+
+.info_button {
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--text-light-muted);
+  cursor: pointer;
+
+  &:hover {
+    color: var(--primary-light);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--primary-xlight);
+    border-radius: var(--radius-sm);
+  }
+}
+
+.info_popover {
+  position: absolute;
+  z-index: 1;
+  top: calc(100% + 0.5rem);
+  left: 0;
+  width: max-content;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--card-bt);
+  border-radius: var(--radius-sm);
+  background: var(--primary-xdark);
+  box-shadow: var(--shadow-sm);
+  font-size: 0.75rem;
 }
 
 .stats_footer {

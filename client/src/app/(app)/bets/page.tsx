@@ -37,6 +37,12 @@ export default async function Bets() {
           {[...betsByEventDate.entries()]
             .sort(([a], [b]) => b.localeCompare(a))
             .map(([eventDate, bets]) => {
+              // const pendingFirst = bets.toSorted(
+              //   (a, b) =>
+              //     Number(b.status === "pending") -
+              //     Number(a.status === "pending"),
+              // );
+
               const profit = bets.reduce(
                 (total, bet) =>
                   total +

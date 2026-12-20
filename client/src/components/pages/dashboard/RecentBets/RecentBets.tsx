@@ -1,7 +1,6 @@
-import styles from "./RecentBets.module.css";
-
 import { getRecentBets } from "@/lib/services/dashboard";
 
+import cardStyles from "../DashboardCard.module.css";
 import RecentPerformance from "./RecentPerformance";
 
 export default async function RecentBets() {
@@ -9,15 +8,15 @@ export default async function RecentBets() {
 
   if (!response.success) {
     return (
-      <div className={styles.recent}>
+      <div className={`${cardStyles.card} ${cardStyles.stack}`}>
         <h2 className="h5-style">Recent performance</h2>
-        <p className={styles.recent_content}>Could not load recent bets.</p>
+        <p className={cardStyles.content}>Could not load recent bets.</p>
       </div>
     );
   }
 
   return (
-    <div className={styles.recent}>
+    <div className={`${cardStyles.card} ${cardStyles.stack}`}>
       <h2 className="h5-style">Recent bets</h2>
       <RecentPerformance bets={response.data} />
     </div>
