@@ -4,18 +4,8 @@ import cardStyles from "@/components/pages/dashboard/DashboardCard.module.css";
 import { Fragment } from "react";
 
 import { getBets } from "@/lib/services/bets";
-import type { BetStatus } from "@/lib/types/bets";
 import { FINAL_TYPE_LABELS } from "@/lib/utils/bet-options";
 import { calculateProfit, formatBetLegSelection } from "@/lib/utils/parsers";
-
-const STATUS_LABELS: Record<BetStatus, string> = {
-  pending: "Pending",
-  won: "Won",
-  lost: "Lost",
-  half_won: "Half won",
-  half_lost: "Half lost",
-  push: "Push",
-};
 
 export default async function Latest() {
   const response = await getBets(3);
@@ -65,7 +55,7 @@ export default async function Latest() {
                 @ {Number(bet.finalOdds).toFixed(2)}
               </span>
               <span className={`${styles.status} ${styles[bet.status]}`}>
-                {STATUS_LABELS[bet.status]}
+                {bet.status === "pending" && "Pending"}
                 {bet.status !== "pending" && (
                   <span className="font-nums">
                     {" "}
