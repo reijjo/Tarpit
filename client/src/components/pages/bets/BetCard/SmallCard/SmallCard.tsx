@@ -9,7 +9,7 @@ import {
   FINAL_TYPE_LABELS,
   getFinalTypeFromLegs,
 } from "@/lib/utils/bet-options";
-import { calculateProfit, formatStoredSelection } from "@/lib/utils/parsers";
+import { calculateProfit, formatBetLegSelection } from "@/lib/utils/parsers";
 
 type SmallCardProps = {
   stake: number;
@@ -19,35 +19,6 @@ type SmallCardProps = {
   odds: number;
   status: BetStatus;
   statusStyle: "pending" | "won" | "lost" | "push";
-};
-
-const SINGLE_LINE_TYPES = new Set([
-  "moneyline",
-  "three_way",
-  "handicap",
-  "other",
-  "correct_score",
-  // "player_props",
-]);
-
-const formatLeg = (leg: BetLeg): string => {
-  const selections = leg.selections
-    .map((s) => formatStoredSelection(leg.betType, s.selection))
-    .join(", ");
-
-  if (SINGLE_LINE_TYPES.has(leg.betType)) {
-    return selections;
-  }
-
-  if (leg.betType === "over") {
-    return `${leg.homeTeam} / ${leg.awayTeam} - o${selections.replace(/^(over|o)\s*/i, "")}`;
-  }
-
-  if (leg.betType === "under") {
-    return `${leg.homeTeam} / ${leg.awayTeam} - u${selections.replace(/^(under|u)\s*/i, "")}`;
-  }
-
-  return `${leg.homeTeam} / ${leg.awayTeam} - ${selections}`;
 };
 
 export default function SmallCard({
@@ -80,7 +51,7 @@ export default function SmallCard({
                     ·
                   </span>
                 )}
-                {formatLeg(leg)}
+                {formatBetLegSelection(leg)}
               </Fragment>
             ))}
           </span>

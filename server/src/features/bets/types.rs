@@ -97,7 +97,10 @@ pub struct UpdateBetRequest {
     #[validate(nested)]
     pub legs: Option<Vec<BetLegUpdate>>,
 }
-
+#[derive(Deserialize)]
+pub struct GetBetsQuery {
+    pub limit: Option<i64>,
+}
 // -------------------
 // Bet legs
 // -------------------

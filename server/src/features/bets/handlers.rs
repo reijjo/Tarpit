@@ -1,18 +1,23 @@
 use axum::{
     Json,
-    extract::{Path, State, rejection::JsonRejection},
+    extract::{
+        Path, Query, State,
+        rejection::{JsonRejection, QueryRejection},
+    },
     http::StatusCode,
     response::IntoResponse,
 };
 use tower_sessions::Session;
 
 use crate::{
-    errors::AppError,
-    features::bets::services::get_user_bets,
+    errors::{AppError, ErrorDetails},
+    features::bets::{services::get_user_bets, types::GetBetsQuery},
     state::AppState,
     types::api_response::ApiResponse,
-    utils::session_user::get_session_user_id,
-    utils::{json::parse_json, validation::validate_payload},
+    utils::{
+        json::parse_json, query::parse_query, session_user::get_session_user_id,
+        validation::validate_payload,
+    },
 };
 
 use super::{
@@ -26,10 +31,19 @@ use super::{
 pub async fn get_bets(
     State(state): State<AppState>,
     session: Session,
+    query: Result<Query<GetBetsQuery>, QueryRejection>,
 ) -> Result<impl IntoResponse, AppError> {
     let user_id = get_session_user_id(&session).await?;
+    let query = parse_query(query)?;
 
-    let bets = get_user_bets(&state.db, user_id).await?;
+    if query.limit.is_some_and(|limit| limit < 1) {
+        return Err(AppError::BadRequest(ErrorDetails {
+            error: "INVALID_LIMIT".to_string(),
+            message: Some("Limit must be greater than zero.".to_string()),
+        }));
+    }
+
+    let bets = get_user_bets(&state.db, user_id, query.limit).await?;
 
     Ok((
         StatusCode::OK,

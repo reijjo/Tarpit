@@ -10,12 +10,14 @@ import {
   House,
   LayoutDashboard,
   List,
+  Plus,
 } from "lucide-react";
 
 import { User } from "@/lib/types/user";
 
 type NavLinksProps = {
   closeMenu?: () => void;
+  showAddBet?: boolean;
   user: User | null;
 };
 
@@ -43,9 +45,17 @@ const loggedLinks = [
   },
 ];
 
-export default function NavLinks({ closeMenu, user }: NavLinksProps) {
+export default function NavLinks({
+  closeMenu,
+  showAddBet = false,
+  user,
+}: NavLinksProps) {
   const pathname = usePathname();
-  const links = user ? loggedLinks : publicLinks;
+  let links = user ? loggedLinks : publicLinks;
+
+  if (user && showAddBet) {
+    links = [...links, { to: "/bets/add", desc: "add bet", icon: Plus }];
+  }
 
   return (
     <div className={styles.nav_links}>

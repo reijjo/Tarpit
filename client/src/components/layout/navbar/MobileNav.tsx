@@ -83,7 +83,7 @@ export default function MobileNav({ user }: MobileNavProps) {
         inert={!menuOpen}
       >
         <div className={styles.mobile_links}>
-          <NavLinks closeMenu={closeMenu} user={user} />
+          <NavLinks closeMenu={closeMenu} user={user} showAddBet />
           <div className={`${styles.extra_links} ${styles.nav_links}`}>
             {user ? (
               <form action={signOut}>

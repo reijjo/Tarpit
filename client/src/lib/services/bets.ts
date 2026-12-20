@@ -13,15 +13,16 @@ import { BetData, BetLegResultData } from "../validations/bets";
 
 const BETS_API_URL = "/api/v1/bets";
 
-export const getBets = async (): Promise<ApiResponse<Bet[]>> => {
+export const getBets = async (limit?: number): Promise<ApiResponse<Bet[]>> => {
   try {
-    const response = await fetch(
-      `${process.env.NEXT_PUBLIC_API_URL}${BETS_API_URL}`,
-      {
-        headers: await getSessionHeaders(),
-        cache: "no-store",
-      },
-    );
+    const url = `${process.env.NEXT_PUBLIC_API_URL}${BETS_API_URL}${
+      limit === undefined ? "" : `?limit=${limit}`
+    }`;
+
+    const response = await fetch(url, {
+      headers: await getSessionHeaders(),
+      cache: "no-store",
+    });
 
     const result: ApiResponse<Bet[]> = await response.json();
 
