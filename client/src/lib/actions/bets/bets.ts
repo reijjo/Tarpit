@@ -419,6 +419,8 @@ export const modifyBetForm = async (
 ): Promise<ModifyBetState> => {
   const betId = Number(formData.get("betId"));
   const parsedLegs = parseModifyBetLegs(formData.get("legs"));
+  const hasIsPickOfDay = formData.has("isPickOfDay");
+  const isPickOfDay = formData.get("isPickOfDay") === "true";
   const values: ModifyBetValues = {
     stake: String(formData.get("stake") ?? ""),
     finalOdds: String(formData.get("finalOdds") ?? ""),
@@ -428,6 +430,7 @@ export const modifyBetForm = async (
     notes: String(formData.get("notes") ?? ""),
     freebet:
       formData.get("freebet") === "on" || formData.get("freebet") === "true",
+    isPickOfDay,
     legs: parsedLegs.legs,
   };
 
@@ -503,10 +506,12 @@ export const modifyBetForm = async (
     bookmaker: validated.data.bookmaker ?? null,
     tipper: validated.data.tipper ?? null,
     ...(formData.has("notes") ? { notes: validated.data.notes ?? null } : {}),
+    ...(hasIsPickOfDay ? { isPickOfDay } : {}),
     ...(legsPayload ? { legs: legsPayload } : {}),
   });
 
   if (!res.success) {
+    console.error(res.error);
     return {
       notificationId: prevState.notificationId + 1,
       success: false,
@@ -517,6 +522,7 @@ export const modifyBetForm = async (
 
   revalidatePath("/bets");
   revalidatePath(`/bets/${betId}`);
+  revalidatePath("/tips");
 
   return {
     notificationId: prevState.notificationId + 1,

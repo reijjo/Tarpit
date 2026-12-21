@@ -31,18 +31,17 @@ const loggedLinks = [
     desc: "dashboard",
     icon: LayoutDashboard,
   },
-
   {
     to: "/analytics",
     desc: "analytics",
     icon: ChartLine,
   },
-  { to: "/tips", desc: "betting tips", icon: FishingRod },
   {
     to: "/bets",
     desc: "bets",
     icon: List,
   },
+  { to: "/tips", desc: "betting tips", icon: FishingRod },
 ];
 
 export default function NavLinks({
@@ -54,7 +53,15 @@ export default function NavLinks({
   let links = user ? loggedLinks : publicLinks;
 
   if (user && showAddBet) {
-    links = [...links, { to: "/bets/add", desc: "add bet", icon: Plus }];
+    const betsIndex = links.findIndex((link) => link.to === "/bets");
+
+    if (betsIndex !== -1) {
+      links = [
+        ...links.slice(0, betsIndex + 1),
+        { to: "/bets/add", desc: "add bet", icon: Plus },
+        ...links.slice(betsIndex + 1),
+      ];
+    }
   }
 
   return (

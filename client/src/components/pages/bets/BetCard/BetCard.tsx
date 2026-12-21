@@ -13,9 +13,10 @@ import SmallCard from "./SmallCard/SmallCard";
 type BetCardProps = {
   bet: Bet;
   betOptions: BetOptions;
+  isBoss: boolean;
 };
 
-export default function BetCard({ bet, betOptions }: BetCardProps) {
+export default function BetCard({ bet, betOptions, isBoss }: BetCardProps) {
   const [isOpen, setIsOpen] = useState(false);
   const [status, setStatus] = useState(bet.status);
   const statusStyle =
@@ -55,6 +56,7 @@ export default function BetCard({ bet, betOptions }: BetCardProps) {
           statusStyle={statusStyle}
           onStatusChange={handleStatusChange}
           onClose={() => setIsOpen(false)}
+          isBoss={isBoss}
         />
       )}
     </>

@@ -34,6 +34,7 @@ export type ModifyBetValues = {
   tipper: string;
   notes: string;
   freebet: boolean;
+  isPickOfDay: boolean;
   legs: ModifyBetLegValues[];
 };
 
@@ -68,6 +69,7 @@ export const initialModifyBetState: ModifyBetState = {
     tipper: "",
     notes: "",
     freebet: false,
+    isPickOfDay: false,
     legs: [],
   },
 };
@@ -155,10 +157,12 @@ export function getModifyBetChanges(params: {
   initialStake: number;
   initialBookmaker: string;
   initialTipper: string;
+  initialIsPickOfDay: boolean;
   initialLegs: ModifyBetLegValues[];
   stake: string;
   bookmaker: string;
   tipper: string;
+  isPickOfDay: boolean;
   legs: ModifyBetLegValues[];
 }): ModifyBetChanges {
   const betChanges: string[] = [];
@@ -186,6 +190,12 @@ export function getModifyBetChanges(params: {
   if (nextTipper !== prevTipper) {
     betChanges.push(
       `tipper ${prevTipper || "(none)"} → ${nextTipper || "(none)"}`,
+    );
+  }
+
+  if (params.isPickOfDay !== params.initialIsPickOfDay) {
+    betChanges.push(
+      `pick of the day ${params.initialIsPickOfDay ? "yes" : "no"} → ${params.isPickOfDay ? "yes" : "no"}`,
     );
   }
 

@@ -128,6 +128,7 @@ test("latest bets display profit only for settled bets", async () => {
     status: "won",
     notes: null,
     freebet: false,
+    isPickOfDay: false,
     legs: [],
   };
   const getBets = spyOn(betsService, "getBets").mockResolvedValue({

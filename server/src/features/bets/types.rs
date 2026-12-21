@@ -25,6 +25,7 @@ pub struct Bet {
     pub status: BetStatus,
     pub notes: Option<String>,
     pub freebet: bool,
+    pub is_pick_of_day: bool,
 
     #[sqlx(skip)]
     pub legs: Vec<BetLeg>,
@@ -93,6 +94,7 @@ pub struct UpdateBetRequest {
     pub notes: Option<Option<String>>,
 
     pub freebet: Option<bool>,
+    pub is_pick_of_day: Option<bool>,
 
     #[validate(nested)]
     pub legs: Option<Vec<BetLegUpdate>>,

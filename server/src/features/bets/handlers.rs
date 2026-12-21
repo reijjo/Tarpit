@@ -9,6 +9,7 @@ use axum::{
 };
 use tower_sessions::Session;
 
+use crate::features::auth::me::services::get_current_user;
 use crate::{
     errors::{AppError, ErrorDetails},
     features::bets::{services::get_user_bets, types::GetBetsQuery},
@@ -98,6 +99,17 @@ pub async fn update_bet(
     let user_id = get_session_user_id(&session).await?;
     let data = parse_json(payload)?;
     validate_payload(&data, "Invalid bet data.")?;
+
+    if data.is_pick_of_day.is_some() {
+        let user = get_current_user(&state.db, &session).await?;
+
+        if user.role != "boss" {
+            return Err(AppError::Forbidden(ErrorDetails {
+                error: "BOSS_ONLY".to_string(),
+                message: Some("Only the boss can manage picks of the day.".to_string()),
+            }));
+        }
+    }
 
     let bet = update_user_bet(&state.db, user_id, bet_id, &data).await?;
 

@@ -18,6 +18,7 @@ import {
 import { BET_STATUSES, Bet, BetOptions, BetStatus } from "@/lib/types/bets";
 import { FINAL_TYPE_LABELS, getOptionName } from "@/lib/utils/bet-options";
 
+import Checkbox from "../../inputs/Checkbox";
 import Datalist from "../../inputs/Datalist";
 import PrefixSuffixInput from "../../inputs/PrefixSuffixInput";
 import ModifyBetFooter from "./ModifyBetFooter";
@@ -29,6 +30,7 @@ type ModifyBetModalProps = {
   status: BetStatus;
   onStatusChange: (status: BetStatus) => void;
   onClose: () => void;
+  isBoss: boolean;
 };
 
 function formatChangeLabel(entry: string): string {
@@ -44,7 +46,7 @@ function formatChangeLabel(entry: string): string {
   }
 
   const arrowMatch = trimmed.match(
-    /^(stake|bookmaker|tipper|category|bet type|home team|away team|date|odds|livebet|selection)\s+(.+?)\s*(->|→)\s*(.+)$/i,
+    /^(stake|bookmaker|tipper|category|bet type|home team|away team|date|odds|livebet|selection|pick of the day)\s+(.+?)\s*(->|→)\s*(.+)$/i,
   );
   if (arrowMatch) {
     const [, rawLabel, previousValue, arrow, nextValue] = arrowMatch;
@@ -62,6 +64,7 @@ export default function ModifyBetModal({
   status,
   onStatusChange,
   onClose,
+  isBoss,
 }: ModifyBetModalProps) {
   const router = useRouter();
   const [state, formAction, isPending] = useActionState(
@@ -78,16 +81,19 @@ export default function ModifyBetModal({
   const [stake, setStake] = useState(String(bet.stake));
   const [bookmaker, setBookmaker] = useState(initialBookmaker);
   const [tipper, setTipper] = useState(initialTipper);
+  const [isPickOfDay, setIsPickOfDay] = useState(bet.isPickOfDay);
   const [legs, setLegs] = useState<ModifyBetLegValues[]>(initialLegs);
 
   const { betChanges, legChanges } = getModifyBetChanges({
     initialStake: bet.stake,
     initialBookmaker,
     initialTipper,
+    initialIsPickOfDay: bet.isPickOfDay,
     initialLegs,
     stake,
     bookmaker,
     tipper,
+    isPickOfDay,
     legs,
   });
   const hasChanges = betChanges.length > 0 || legChanges.length > 0;
@@ -123,13 +129,30 @@ export default function ModifyBetModal({
       <input type="hidden" name="betId" value={bet.id} />
       <input type="hidden" name="legs" value={JSON.stringify(legs)} />
 
-      <div className={styles.type_legslen}>
-        <span>
-          <b>{FINAL_TYPE_LABELS[bet.finalType]}</b>
-        </span>
-        <span>
-          {bet.legs.length} {bet.legs.length > 1 ? "legs" : "leg"}
-        </span>
+      <div className={styles.header}>
+        <div className={styles.type_legslen}>
+          <span>
+            <b>{FINAL_TYPE_LABELS[bet.finalType]}</b>
+          </span>
+          <span>
+            {bet.legs.length} {bet.legs.length > 1 ? "legs" : "leg"}
+          </span>
+        </div>
+
+        {isBoss && (
+          <div className={styles.pickofday}>
+            <input
+              type="hidden"
+              name="isPickOfDay"
+              value={String(isPickOfDay)}
+            />
+            <Checkbox
+              label={isPickOfDay ? "Remove from tips" : "Add to tips"}
+              checked={isPickOfDay}
+              onChange={(e) => setIsPickOfDay(e.target.checked)}
+            />
+          </div>
+        )}
       </div>
 
       <hr />

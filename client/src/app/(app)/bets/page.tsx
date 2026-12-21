@@ -72,7 +72,12 @@ export default async function Bets() {
                     </p>
                   </div>
                   {bets.map((bet) => (
-                    <BetCard key={bet.id} bet={bet} betOptions={betOptions} />
+                    <BetCard
+                      key={bet.id}
+                      bet={bet}
+                      betOptions={betOptions}
+                      isBoss={user.role === "boss"}
+                    />
                   ))}
                 </div>
               );

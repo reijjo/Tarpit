@@ -167,6 +167,7 @@ pub async fn update_bet(
 					status = COALESCE($8, status),
 					notes = CASE WHEN $9 THEN $10 ELSE notes END,
 					freebet = COALESCE($11, freebet),
+					is_pick_of_day = COALESCE($12, is_pick_of_day),
 					updated_at = NOW()
 			WHERE id = $1 AND user_id = $2
 			RETURNING *",
@@ -182,6 +183,7 @@ pub async fn update_bet(
     .bind(data.notes.is_some())
     .bind(data.notes.as_ref().and_then(|notes| notes.as_deref()))
     .bind(data.freebet)
+    .bind(data.is_pick_of_day)
     .fetch_one(&mut *tx)
     .await?;
 

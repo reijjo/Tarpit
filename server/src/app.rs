@@ -1,6 +1,6 @@
 use crate::{
     errors::unkown_endpoint,
-    features::{auth, bets, dashboard, health, ready},
+    features::{auth, bets, dashboard, health, ready, tips},
     middleware::request_logger::request_logger,
     state::AppState,
 };
@@ -20,6 +20,7 @@ pub fn create_app(pool: PgPool, session_layer: SessionManagerLayer<PostgresStore
     let app = Router::new()
         .merge(health::router())
         .merge(ready::router())
+        .merge(tips::router())
         .nest("/api/v1", api)
         .fallback(unkown_endpoint)
         .with_state(state)
