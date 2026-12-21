@@ -322,6 +322,25 @@ describe("modifyBetForm", () => {
       ],
     });
   });
+
+  test("forwards isPickOfDay when present in formData", async () => {
+    const prevState: ModifyBetState = { ...initialModifyBetState };
+    const formData = new FormData();
+    formData.set("betId", "1");
+    formData.set("stake", "2");
+    formData.set("isPickOfDay", "true");
+
+    const result = await modifyBetForm(prevState, formData);
+
+    expect(result.success).toBe(true);
+    expect(result.values.isPickOfDay).toBe(true);
+    expect(mockModifyBet).toHaveBeenCalledWith(1, {
+      stake: 2,
+      bookmaker: null,
+      tipper: null,
+      isPickOfDay: true,
+    });
+  });
 });
 
 describe("removeBet", () => {

@@ -1,4 +1,10 @@
-export default function Tips() {
+import { getTips } from "@/lib/services/tips";
+
+export default async function Tips() {
+  const tips = await getTips();
+
+  console.log("tips: ", tips);
+
   return (
     <main className={`wrapper`}>
       <h1>Pick of the day</h1>

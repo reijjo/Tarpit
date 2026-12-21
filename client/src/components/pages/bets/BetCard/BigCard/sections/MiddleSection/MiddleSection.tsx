@@ -14,6 +14,7 @@ type MiddleSectionProps = {
   status: BetStatus;
   bet: Bet;
   onStatusChange: (status: BetStatus) => void;
+  isBoss: boolean;
 };
 
 export default function MiddleSection({
@@ -22,6 +23,7 @@ export default function MiddleSection({
   status,
   bet,
   onStatusChange,
+  isBoss,
 }: MiddleSectionProps) {
   return (
     <div className={styles.middle_section}>
@@ -51,6 +53,7 @@ export default function MiddleSection({
         betOptions={betOptions}
         status={status}
         onStatusChange={onStatusChange}
+        isBoss={isBoss}
       />
     </div>
   );

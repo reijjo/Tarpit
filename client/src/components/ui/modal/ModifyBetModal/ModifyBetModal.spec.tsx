@@ -31,6 +31,7 @@ const baseBet: Bet = {
   status: "pending",
   notes: null,
   freebet: false,
+  isPickOfDay: false,
   legs: [
     {
       id: 10,
@@ -64,6 +65,7 @@ test("shows Changes summary for bet and leg edits, and ignores status changes", 
       status="pending"
       onStatusChange={() => {}}
       onClose={() => {}}
+      isBoss={false}
     />,
   );
 
@@ -84,6 +86,7 @@ test("shows Changes summary for bet and leg edits, and ignores status changes", 
       status="won"
       onStatusChange={() => {}}
       onClose={() => {}}
+      isBoss={false}
     />,
   );
   expect(screen.queryByText(/status/i)).toBeNull();
@@ -109,6 +112,7 @@ test("handles string stake and 3-decimal odds from API without false Changes", (
       status="pending"
       onStatusChange={() => {}}
       onClose={() => {}}
+      isBoss={false}
     />,
   );
 
@@ -132,6 +136,7 @@ test("does not re-trigger refresh or onClose when onClose identity changes after
       status="pending"
       onStatusChange={() => {}}
       onClose={onCloseFirst}
+      isBoss={false}
     />,
   );
 
@@ -151,9 +156,34 @@ test("does not re-trigger refresh or onClose when onClose identity changes after
       status="pending"
       onStatusChange={() => {}}
       onClose={onCloseSecond}
+      isBoss={false}
     />,
   );
 
   expect(refreshMock).toHaveBeenCalledTimes(1);
   expect(onCloseSecond).toHaveBeenCalledTimes(0);
+});
+
+test("boss can toggle pick of the day checkbox and updates hidden input and Changes summary", () => {
+  const { container } = render(
+    <ModifyBetModal
+      bet={baseBet}
+      betOptions={betOptions}
+      status="pending"
+      onStatusChange={() => {}}
+      onClose={() => {}}
+      isBoss={true}
+    />,
+  );
+
+  const hiddenInput = container.querySelector(
+    'input[name="isPickOfDay"]',
+  ) as HTMLInputElement;
+  expect(hiddenInput.value).toBe("false");
+
+  fireEvent.click(screen.getByLabelText("Add to tips"));
+
+  expect(screen.getByLabelText("Remove from tips")).toBeTruthy();
+  expect(hiddenInput.value).toBe("true");
+  expect(screen.getByText("Pick of the day: no → yes")).toBeTruthy();
 });

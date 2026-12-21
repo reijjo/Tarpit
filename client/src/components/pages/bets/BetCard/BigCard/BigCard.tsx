@@ -15,6 +15,7 @@ type BigCardProps = {
   statusStyle: "pending" | "won" | "lost" | "push";
   onStatusChange: (status: BetStatus) => void;
   onClose: () => void;
+  isBoss: boolean;
 };
 
 export default function BigCard({
@@ -24,6 +25,7 @@ export default function BigCard({
   statusStyle,
   onStatusChange,
   onClose,
+  isBoss,
 }: BigCardProps) {
   const tipper = getOptionName(betOptions.tippers, bet.tipperId);
   const bookmaker = getOptionName(betOptions.bookmakers, bet.bookmakerId);
@@ -48,6 +50,7 @@ export default function BigCard({
         status={status}
         bet={bet}
         onStatusChange={onStatusChange}
+        isBoss={isBoss}
       />
       <BottomSection bookmaker={bookmaker} tipper={tipper} legs={bet.legs} />
     </div>

@@ -9,6 +9,7 @@ export type Bet = {
   status: BetStatus;
   notes: string | null;
   freebet: boolean;
+  isPickOfDay: boolean;
   legs: BetLeg[];
 };
 

@@ -13,6 +13,7 @@ type NotesButtonsProps = {
   betOptions: BetOptions;
   status: BetStatus;
   onStatusChange: (status: BetStatus) => void;
+  isBoss: boolean;
 };
 
 export default function NotesButtons({
@@ -21,6 +22,7 @@ export default function NotesButtons({
   betOptions,
   status,
   onStatusChange,
+  isBoss,
 }: NotesButtonsProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const [modalKey, setModalKey] = useState(0);
@@ -57,6 +59,7 @@ export default function NotesButtons({
           status={status}
           onStatusChange={onStatusChange}
           onClose={handleClose}
+          isBoss={isBoss}
         />
       </Modal>
     </div>

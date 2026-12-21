@@ -13,6 +13,7 @@ pub struct ErrorDetails {
 pub enum AppError {
     BadRequest(ErrorDetails),         // 400
     Unauthorized(ErrorDetails),       // 401
+    Forbidden(ErrorDetails),          // 403
     NotFound(ErrorDetails),           // 404
     Conflict(ErrorDetails),           // 409
     Internal(ErrorDetails),           // 500
@@ -28,6 +29,7 @@ impl IntoResponse for AppError {
             Self::ServiceUnavailable(details) => (StatusCode::SERVICE_UNAVAILABLE, details),
             Self::Conflict(details) => (StatusCode::CONFLICT, details),
             Self::Unauthorized(details) => (StatusCode::UNAUTHORIZED, details),
+            Self::Forbidden(details) => (StatusCode::FORBIDDEN, details),
         };
 
         (
