@@ -11,6 +11,7 @@
 - After making changes, run the relevant unit tests and checks.
 - Run end-to-end tests when a change affects a flow they cover. Run the affected spec files; run the full suite when the change could affect multiple covered flows. Skip end-to-end tests when none cover the changed behavior.
 - Only modify files and tests relevant to the current task.
+- Check existing utilities (especially `src/lib/utils/parsers.ts` and `src/lib/utils/bet-options.ts`) before writing a new helper; reuse or widen the existing function instead of creating an identical helper under another name.
 - If a test fails, determine whether your changes caused it. Fix failures caused by your changes before finishing; report unrelated pre-existing failures without masking them. Ask for help if the investigation becomes too complicated.
 
 ## Architecture

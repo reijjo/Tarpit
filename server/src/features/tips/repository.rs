@@ -15,10 +15,11 @@ pub async fn find_tips_sql(db: &PgPool) -> Result<Vec<Tip>, sqlx::Error> {
     let tips_ids: Vec<i64> = tips.iter().map(|bet| bet.id).collect();
 
     let legs = sqlx::query_as::<_, TipLeg>(
-        "SELECT *
-     FROM bet_legs
-     WHERE bet_id = ANY($1)
-     ORDER BY id",
+        "SELECT bl.*, c.name AS category_name
+     FROM bet_legs bl
+     LEFT JOIN bet_categories c ON c.id = bl.category_id
+     WHERE bl.bet_id = ANY($1)
+     ORDER BY bl.id",
     )
     .bind(&tips_ids)
     .fetch_all(db)

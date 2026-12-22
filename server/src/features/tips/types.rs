@@ -28,6 +28,7 @@ pub struct TipLeg {
     pub id: i64,
     pub bet_id: i64,
     pub category_id: i64,
+    pub category_name: Option<String>,
     pub home_team: String,
     pub away_team: String,
     pub event_date: NaiveDate,
