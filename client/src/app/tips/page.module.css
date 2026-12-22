@@ -1,0 +1,13 @@
+.picks {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.picks_headers {
+  & p {
+    color: var(--text-light-s);
+    text-transform: uppercase;
+    font-size: var(--text-sm);
+  }
+}

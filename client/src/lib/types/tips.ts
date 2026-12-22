@@ -1,19 +1,20 @@
-import { BetLeg, BetSelection, BetStatus, BetType, FinalType } from "./bets";
+import { BetSelection, BetStatus, BetType, FinalType } from "./bets";
 
 export type Tip = {
   id: number;
-  stake: number;
-  finalOdds: number;
+  stake: number | string;
+  finalOdds: number | string;
   finalType: FinalType;
   status: BetStatus;
   isPickOfDay: boolean;
-  legs: BetLeg[];
+  legs: TipLeg[];
 };
 
 export type TipLeg = {
   id: number;
   betId: number;
   categoryId: number;
+  categoryName: string | null;
   homeTeam: string;
   awayTeam: string;
   eventDate: string;

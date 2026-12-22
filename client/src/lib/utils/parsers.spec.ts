@@ -27,6 +27,7 @@ describe("dashboard calculations", () => {
     ]);
     expect(stats).toMatchObject({
       profit: 0,
+      totalStake: 50,
       roi: 0,
       winRate: 50,
       totalBets: 6,

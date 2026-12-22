@@ -1,5 +1,4 @@
-import type { BetStatus, BetType } from "@/lib/types/bets";
-import type { BetLeg } from "@/lib/types/bets";
+import type { BetLeg, BetStatus, BetType, FinalType } from "@/lib/types/bets";
 import type { DashboardPeriod, RecentBet } from "@/lib/types/dashboard";
 
 export const formatBetType = (betType: BetType): string => {
@@ -40,7 +39,7 @@ export const calculateProfit = (
   return `${profit > 0 ? "+" : ""}${profit.toFixed(2)}u`;
 };
 
-export const formatBetDate = (legs: BetLeg[]): string => {
+export const formatBetDate = (legs: Pick<BetLeg, "eventDate">[]): string => {
   const latestDate = legs
     .map((leg) => leg.eventDate)
     .sort()
@@ -165,11 +164,11 @@ export const resolveSelectedOption = (
 };
 
 export const parseLeague = (name: string): string => {
-  if (name === "nba" || name === "nhl" || name === "nfl") {
+  if (["nba", "nhl", "nfl", "mlb"].includes(name.toLowerCase())) {
     return name.toUpperCase();
   }
 
-  return name;
+  return name.charAt(0).toUpperCase() + name.slice(1);
 };
 
 export const filterBetsByPeriod = (
@@ -201,7 +200,14 @@ export const filterBetsByPeriod = (
   );
 };
 
-export const calculatePerformance = (bets: RecentBet[]) => {
+type PerformanceBet = {
+  stake: number | string;
+  finalOdds: number | string;
+  finalType: FinalType;
+  status: BetStatus;
+};
+
+export const calculatePerformance = (bets: PerformanceBet[]) => {
   const settled = bets.filter((bet) => bet.status !== "pending");
 
   const won = settled.filter(
@@ -230,6 +236,7 @@ export const calculatePerformance = (bets: RecentBet[]) => {
 
   return {
     profit,
+    totalStake: stake,
     roi: stake > 0 ? (profit / stake) * 100 : null,
     winRate: won + lost > 0 ? (won / (won + lost)) * 100 : null,
     averageOdds: oddsBets.length > 0 ? totalOdds / oddsBets.length : null,
