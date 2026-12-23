@@ -1,0 +1,73 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Tärpit · Analytics wireframe</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#101316;color:#f5f6f7;font:14px Arial,sans-serif;--mint:#65e8bc;--border:#31363b;--muted:#a9b2bb;--red:#ff917f}main{max-width:1060px;margin:auto;padding:26px 26px 48px}header,.row,.filters,.choices{display:flex;align-items:center;gap:8px;flex-wrap:wrap}header,.row{justify-content:space-between}header{border-bottom:1px solid var(--border);padding-bottom:17px}strong{font-size:23px;letter-spacing:-1px;color:var(--mint)}small{font:11px monospace;text-transform:uppercase;letter-spacing:1px;color:var(--muted)}h1{font-size:32px;letter-spacing:-1px;margin:23px 0 16px}button,select{background:#1b2025;border:1px solid #394047;color:inherit;font:inherit;padding:9px 14px;border-radius:8px;cursor:pointer}button[aria-pressed=true]{color:var(--mint);border-color:#468473;background:#17362f}button:hover,select:hover{border-color:white}#reset{margin-left:auto;background:none;border:none;color:var(--muted)}.filters{gap:16px}.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:20px}article,section{border:1px solid var(--border);background:#191d21;border-radius:14px;padding:20px}article{color:var(--muted)}b{display:block;color:white;font:600 26px monospace;letter-spacing:-1px;margin-top:9px}section{margin-top:14px}h2{font-size:18px;margin:0;letter-spacing:-.4px}p{color:var(--muted);margin:6px 0 0;font-size:13px}#chart,#categories{height:211px;position:relative;margin-top:14px}svg{width:100%;height:100%;overflow:visible}text{fill:#b3bbc4;font:11px monospace}output{color:var(--mint);font:13px monospace}footer{margin-top:16px;color:var(--muted);font-size:12px}
+@media(max-width:680px){main{padding:16px}.cards{grid-template-columns:1fr 1fr;gap:8px}article,section{padding:14px}.choices{order:3;width:100%;gap:5px}button{padding:9px 10px;font-size:13px}b{font-size:21px}#chart,#categories{height:175px}.filters{gap:9px}h1{font-size:27px}}
+#legend{display:flex;flex-wrap:wrap;gap:12px 24px;margin-top:16px;font:13px monospace}#legend span{white-space:nowrap}#legend i{display:inline-block;width:15px;height:3px;margin:0 6px 3px 0;border-radius:4px}#chart,#categories{touch-action:pan-y}
+</style>
+<main><header><strong>Tärpit</strong><small>Wireframe · Sample data</small></header>
+<h1>Analytics</h1>
+<div class="filters"><select id="range" aria-label="Date range"><option value="7">Last 7 days</option><option value="30" selected>Last 30 days</option><option value="90">Last 90 days</option><option value="all">All time</option></select><div class="choices" aria-label="Categories"></div><button id="reset">Reset</button></div>
+<div class="cards"></div>
+<section><div class="row"><h2>Cumulative profit</h2><output></output></div><p id="period"></p><div id="chart"></div></section>
+<section><div class="row"><h2>Profit by category</h2><small id="asof"></small></div><p>Running profit for each selected category</p><div id="legend"></div><div id="categories"></div></section>
+<footer>Sample bets through 23 Dec 2026 · Each bet counts once. Multi-category bets appear under Mixed.</footer>
+</main>
+<script>
+const $=s=>document.querySelector(s), cats=['NBA','NHL','Football','Mixed'],selected=new Set();
+let seed=47;function rand(){seed=seed*16807%2147483647;return seed/2147483647}
+const bets=Array.from({length:365*4},(_,i)=>{let c=Math.floor(rand()*4),stake=1+Math.floor(rand()*3),win=rand()<[.63,.43,.57,.47][c];return {day:Math.floor(i/4)<90?Math.floor(i/4):Math.floor(i/4)-365,cat:cats[c],stake,win,p:win?stake*(75+Math.floor(rand()*40)):-stake*100}});
+const date=d=>new Date(Date.UTC(2026,11,23-89+d)).toLocaleDateString('en-GB',{day:'numeric',month:'short',timeZone:'UTC'}),profit=a=>a.reduce((n,b)=>n+b.p,0),fmt=n=>(n>0?'+':'')+(n/100).toFixed(2)+'u',color=n=>n<0?'var(--red)':'var(--mint)';
+for(let c of ['All',...cats]){let el=document.createElement('button');el.textContent=c;el.onclick=()=>{if(c==='All')selected.clear();else if(selected.has(c))selected.delete(c);else selected.add(c);if(selected.size===4)selected.clear();render()};$('.choices').append(el)}
+$('#range').onchange=render;$('#reset').onclick=()=>{selected.clear();$('#range').value=30;render()};
+function render(){
+document.querySelectorAll('.choices button').forEach((el,i)=>el.setAttribute('aria-pressed',i?selected.has(el.textContent):!selected.size));
+const end=bets.reduce((n,b)=>Math.max(n,b.day),-Infinity);
+const start=$('#range').value==='all'?bets.reduce((n,b)=>Math.min(n,b.day),Infinity):end+1-Number($('#range').value);
+const days=end-start+1,rows=bets.filter(b=>b.day>=start&&(!selected.size||selected.has(b.cat))),total=profit(rows),stake=rows.reduce((s,b)=>s+b.stake,0);
+$('.cards').innerHTML=[['Net profit',fmt(total)],['ROI',stake?(total/stake).toFixed(1)+'%':'—'],['Win rate',rows.length?(100*rows.filter(b=>b.win).length/rows.length).toFixed(1)+'%':'—'],['Settled bets',rows.length]].map(([k,v],i)=>'<article>'+k+'<b style="color:'+(i<2?color(total):'white')+'">'+v+'</b></article>').join('');
+$('#period').textContent=date(start)+(days===365?' 2025':'')+' – 23 Dec 2026 · '+(selected.size?[...selected].join(' + '):'All categories');
+
+const palette=['#65e8bc','#a5abff','#ffc26b','#fc8fba'];
+const series=cats.filter(c=>!selected.size||selected.has(c)).map(c=>({name:c,color:palette[cats.indexOf(c)],values:Array(days+1).fill(0)}));
+const combined={name:'Total',color:'#65e8bc',values:Array(days+1).fill(0)};
+for(const b of rows){
+ const index=b.day-start+1;
+ series.find(s=>s.name===b.cat).values[index]+=b.p;
+ combined.values[index]+=b.p;
+}
+for(const s of [combined,...series])for(let i=1;i<=days;i++)s.values[i]+=s.values[i-1];
+function draw(chart,lines,main){
+ const W=chart.clientWidth,H=chart.clientHeight-28,x=i=>48+(W-71)*i/days;
+ const vals=lines.flatMap(s=>s.values);
+let step=Math.max(100,Math.ceil((Math.max(...vals)-Math.min(...vals))/400)*100),lo=Math.floor(Math.min(...vals)/step)*step,hi=Math.max(lo+step,Math.ceil(Math.max(...vals)/step)*step),y=v=>9+(H-9)*(hi-v)/(hi-lo);
+let svg='<defs><linearGradient id="fade" x2="0" y2="1"><stop stop-color="#65e8bc" stop-opacity=".2"/><stop offset="1" stop-color="#65e8bc" stop-opacity="0"/></linearGradient></defs>';
+for(let v=lo;v<=hi;v+=step)svg+='<path d="M48 '+y(v)+' H'+x(days)+'" stroke="'+(v?'#343a40':'#78848b')+'"/><text x="39" text-anchor="end" y="'+(y(v)+4)+'">'+v/100+'u</text>';
+let ticks=W<260?2:W<500?3:6;for(let i=0;i<=ticks;i++){let j=1+Math.round(i*(days-1)/ticks);svg+='<text x="'+x(j)+'" y="'+(H+23)+'" text-anchor="middle">'+date(start+j-1)+'</text>'}
+
+ for(const s of lines){
+  const line=s.values.map((v,i)=>(i?'L':'M')+x(i)+' '+y(v)).join(' ');
+  if(main)svg+='<path d="'+line+' V'+H+' H48 Z" fill="url(#fade)"/>';
+  svg+='<path d="'+line+'" stroke="'+s.color+'" stroke-width="2.4" stroke-linejoin="round" fill="none"/>';
+ }
+ svg+='<line y1="8" y2="'+H+'" stroke="#8c979f" stroke-dasharray="3 4"/>';
+ for(const s of lines)svg+='<circle r="4.5" stroke="#191d21" stroke-width="2" fill="'+s.color+'"/>';
+ chart.innerHTML='<svg role="img" aria-label="'+lines.map(s=>s.name+' ending at '+fmt(s.values[days])).join(', ')+'">'+svg+'</svg>';
+ const cursor=chart.querySelector('line'),dots=chart.querySelectorAll('circle');
+ chart.onpointermove=e=>show(Math.max(1,Math.min(days,Math.round((e.clientX-chart.getBoundingClientRect().left-48)*days/(W-71)))));
+ chart.onpointerleave=()=>show(days);
+ return i=>{
+  cursor.setAttribute('x1',x(i));cursor.setAttribute('x2',x(i));cursor.setAttribute('opacity',i===days?0:0.65);
+  dots.forEach((dot,j)=>{dot.setAttribute('cx',x(i));dot.setAttribute('cy',y(lines[j].values[i]))});
+ };
+}
+const markTotal=draw($('#chart'),[combined],true),markCategories=draw($('#categories'),series,false);
+function show(i){
+ markTotal(i);markCategories(i);
+ const day=date(start+i-1);
+ $('output').textContent=day+'  ·  '+fmt(combined.values[i]);
+ $('#asof').textContent=day;
+ $('#legend').innerHTML=series.map(s=>'<span><i style="background:'+s.color+'"></i>'+s.name+' '+fmt(s.values[i])+'</span>').join('');
+}
+show(days);
+}render();window.onresize=render
+</script></html>
