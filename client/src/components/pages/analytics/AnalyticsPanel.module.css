@@ -1,0 +1,64 @@
+.panel {
+  border: 1px solid var(--card-b);
+  border-top-color: var(--card-bt);
+  border-radius: var(--radius-md);
+  background-color: var(--primary-xdark);
+  box-shadow: var(--shadow-sm);
+  padding: 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+
+  @media (width <= 680px) {
+    padding: 0.875rem;
+  }
+}
+
+.panel_header {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.panel_actions {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.view_toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.panel_title {
+  margin: 0;
+  font-size: var(--text-lg);
+  text-transform: uppercase;
+}
+
+.subtitle {
+  margin: 0;
+  color: var(--text-light-xs);
+  font-size: var(--text-sm);
+}
+
+.readout {
+  font-size: var(--text-sm);
+  color: var(--success-light);
+}
+
+.readout_negative {
+  color: var(--error-light);
+}
+
+.asof {
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-light-xs);
+}

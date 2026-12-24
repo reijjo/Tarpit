@@ -17,6 +17,7 @@ Tärpit is a sports betting tracking app. The frontend uses Next.js, React, Type
 - Make the smallest change that solves the problem.
 - Follow the official standards and best practices for the framework, language, packages, or crates in use.
 - Keep code clear and easy to understand even if I have hangover and my brain isn't working properly.
+- Keep files and functions focused — roughly one job per file. Move distinct sections or components (e.g. summary cards, filter bars, chart panels) into their own files instead of stacking them inside one big file. Don't split things just to hit a line count.
 - Touch only what you must. Clean up your own mess.
 - Avoid generic boilerplate answers; re-check the repo and task if the answer starts sounding generic.
 - Do not run any git commands.

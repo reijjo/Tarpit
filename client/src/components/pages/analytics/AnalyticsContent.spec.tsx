@@ -81,14 +81,6 @@ test("profit by category toggles between line and bar chart views", () => {
   const lineBtn = screen.getByRole("button", { name: "Line" });
   const barBtn = screen.getByRole("button", { name: "Bar" });
 
-  expect(lineBtn.getAttribute("aria-pressed")).toBe("true");
-  expect(barBtn.getAttribute("aria-pressed")).toBe("false");
-  expect(
-    screen.getByText("Running profit for each selected category"),
-  ).toBeTruthy();
-
-  fireEvent.click(barBtn);
-
   expect(lineBtn.getAttribute("aria-pressed")).toBe("false");
   expect(barBtn.getAttribute("aria-pressed")).toBe("true");
   expect(
@@ -98,8 +90,16 @@ test("profit by category toggles between line and bar chart views", () => {
   fireEvent.click(lineBtn);
 
   expect(lineBtn.getAttribute("aria-pressed")).toBe("true");
+  expect(barBtn.getAttribute("aria-pressed")).toBe("false");
   expect(
     screen.getByText("Running profit for each selected category"),
+  ).toBeTruthy();
+
+  fireEvent.click(barBtn);
+
+  expect(barBtn.getAttribute("aria-pressed")).toBe("true");
+  expect(
+    screen.getByText("Net profit for each selected category"),
   ).toBeTruthy();
 });
 
@@ -109,7 +109,10 @@ test.each([
 ])("filters settled bets by %s", (category, availableCategories) => {
   render(<AnalyticsContent bets={bets} categories={availableCategories} />);
 
-  const filter = screen.getByRole("button", { name: category });
+  const filter = within(screen.getByRole("group", { name: "Categories" })).getByRole(
+    "button",
+    { name: category },
+  );
   fireEvent.click(filter);
 
   expect(filter.getAttribute("aria-pressed")).toBe("true");
@@ -117,4 +120,18 @@ test.each([
   const winRateCard = screen.getByText("Win rate").closest("article")!;
   expect(within(settledCard).getByText("1")).toBeTruthy();
   expect(within(winRateCard).getByText("0.0%")).toBeTruthy();
+});
+
+test("renders profit by bet type, odds range, and outcomes by bet type panels", () => {
+  render(<AnalyticsContent bets={bets} categories={categories} />);
+
+  expect(
+    screen.getByRole("heading", { name: "Profit by bet type" }),
+  ).toBeTruthy();
+  expect(
+    screen.getByRole("heading", { name: "Profit by odds range" }),
+  ).toBeTruthy();
+  expect(
+    screen.getByRole("heading", { name: "Outcomes by bet type" }),
+  ).toBeTruthy();
 });

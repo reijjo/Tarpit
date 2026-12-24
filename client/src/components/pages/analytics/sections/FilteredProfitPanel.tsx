@@ -1,0 +1,173 @@
+"use client";
+
+import sharedStyles from "../AnalyticsContent.module.css";
+import filterStyles from "../AnalyticsFilters.module.css";
+import styles from "../AnalyticsPanel.module.css";
+import chartStyles from "@/components/charts/charts.module.css";
+
+import { useMemo, useState } from "react";
+
+import MultiLineChart from "@/components/charts/MultiLineChart";
+import Select from "@/components/ui/inputs/Select";
+import type { FinalType } from "@/lib/types/bets";
+import {
+  ANALYTICS_RANGES,
+  type AnalyticsBet,
+  type AnalyticsRange,
+  CHART_COLORS,
+  buildProfitSeries,
+  formatShortDate,
+  formatUnits,
+  getCategories,
+  getDateRange,
+} from "@/lib/utils/analytics";
+import { FINAL_TYPE_OPTIONS } from "@/lib/utils/bet-options";
+
+import { toggleSelection } from "../toggleSelection";
+
+export default function FilteredProfitPanel({
+  bets,
+}: {
+  bets: AnalyticsBet[];
+}) {
+  const [range, setRange] = useState<AnalyticsRange>("all");
+  const [types, setTypes] = useState<FinalType[]>([]);
+  const [selectedCategories, setSelectedCategories] = useState<string[]>([]);
+
+  const categories = useMemo(() => getCategories(bets), [bets]);
+  const bounds = useMemo(() => getDateRange(bets, range), [bets, range]);
+  const activeCategories = selectedCategories.length
+    ? selectedCategories
+    : categories;
+  const filtered = useMemo(
+    () =>
+      bets.filter(
+        (bet) =>
+          bounds &&
+          bet.date >= bounds.start &&
+          bet.date <= bounds.end &&
+          (types.length === 0 || types.includes(bet.finalType)) &&
+          (selectedCategories.length === 0 ||
+            selectedCategories.includes(bet.category)),
+      ),
+    [bets, bounds, types, selectedCategories],
+  );
+  const data =
+    bounds && filtered.length
+      ? buildProfitSeries(filtered, bounds.start, bounds.end, activeCategories)
+      : [];
+  const series = activeCategories.map((category) => ({
+    key: category,
+    label: category,
+    color: CHART_COLORS[categories.indexOf(category) % CHART_COLORS.length],
+  }));
+
+  return (
+    <section className={styles.panel}>
+      <h2 className={styles.panel_title}>Filtered profit by category</h2>
+      <p className={styles.subtitle}>
+        Cumulative profit for each category. Multi-category bets appear under
+        Mixed.
+      </p>
+      <div className={filterStyles.filters}>
+        <Select<AnalyticsRange>
+          aria-label="Filtered chart date range"
+          inputSize="sm"
+          options={ANALYTICS_RANGES}
+          value={range}
+          onChange={setRange}
+        />
+        <button
+          type="button"
+          className={filterStyles.reset}
+          onClick={() => {
+            setRange("all");
+            setTypes([]);
+            setSelectedCategories([]);
+          }}
+        >
+          Reset
+        </button>
+      </div>
+      <div
+        className={filterStyles.choices}
+        role="group"
+        aria-label="Filtered chart bet types"
+      >
+        <button
+          type="button"
+          className={sharedStyles.chip}
+          aria-pressed={types.length === 0}
+          onClick={() => setTypes([])}
+        >
+          All types
+        </button>
+        {FINAL_TYPE_OPTIONS.map(({ value, label }) => (
+          <button
+            key={value}
+            type="button"
+            className={sharedStyles.chip}
+            aria-pressed={types.includes(value)}
+            onClick={() =>
+              setTypes((prev) => toggleSelection(prev, value, FINAL_TYPE_OPTIONS.length))
+            }
+          >
+            {label}
+          </button>
+        ))}
+      </div>
+      {categories.length > 0 && (
+        <div
+          className={filterStyles.choices}
+          role="group"
+          aria-label="Filtered chart categories"
+        >
+          <button
+            type="button"
+            className={sharedStyles.chip}
+            aria-pressed={selectedCategories.length === 0}
+            onClick={() => setSelectedCategories([])}
+          >
+            All categories
+          </button>
+          {categories.map((category) => (
+            <button
+              key={category}
+              type="button"
+              className={sharedStyles.chip}
+              aria-pressed={selectedCategories.includes(category)}
+              onClick={() =>
+                setSelectedCategories((prev) =>
+                  toggleSelection(prev, category, categories.length),
+                )
+              }
+            >
+              {category}
+            </button>
+          ))}
+        </div>
+      )}
+      {data.length > 0 && (
+        <div className={chartStyles.legend}>
+          {series.map((item) => (
+            <span key={item.key} className={chartStyles.legend_item}>
+              <i
+                className={chartStyles.swatch}
+                style={{ backgroundColor: item.color }}
+              />
+              {item.label}
+            </span>
+          ))}
+        </div>
+      )}
+      <MultiLineChart
+        data={data}
+        xKey="date"
+        series={series}
+        emptyMessage="No settled bets match these filters."
+        xTickFormatter={formatShortDate}
+        valueFormatter={formatUnits}
+      />
+    </section>
+  );
+}

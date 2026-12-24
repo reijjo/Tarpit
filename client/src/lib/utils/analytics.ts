@@ -1,8 +1,21 @@
-import type { Bet, BetOption, BetStatus, FinalType } from "@/lib/types/bets";
+import type { DivergingBarItem } from "@/components/charts/DivergingBarChart";
+import type {
+  Bet,
+  BetOption,
+  BetStatus,
+  BetType,
+  FinalType,
+} from "@/lib/types/bets";
 
-import { getProfit, parseLeague } from "./parsers";
+import { BET_TYPE_LABELS, FINAL_TYPE_LABELS } from "./bet-options";
+import { calculatePerformance, getProfit, parseLeague } from "./parsers";
 
 export type AnalyticsRange = "7" | "30" | "90" | "all";
+
+export type AnalyticsLeg = {
+  betType: BetType;
+  result: BetStatus;
+};
 
 export type AnalyticsBet = {
   id: number;
@@ -13,6 +26,7 @@ export type AnalyticsBet = {
   finalType: FinalType;
   status: BetStatus;
   profit: number;
+  legs: AnalyticsLeg[];
 };
 
 export type AnalyticsChartPoint = {
@@ -77,6 +91,10 @@ export const toAnalyticsBets = (
       finalType: bet.finalType,
       status: bet.status,
       profit: getProfit(stake, finalOdds, bet.status),
+      legs: bet.legs.map((leg) => ({
+        betType: leg.betType,
+        result: leg.result !== "pending" ? leg.result : bet.status,
+      })),
     };
   });
 };
@@ -153,4 +171,109 @@ export const formatShortDate = (isoDate: string): string => {
 export const formatUnits = (value: number): string => {
   const clean = Object.is(value, -0) ? 0 : value;
   return `${clean > 0 ? "+" : ""}${clean.toFixed(2)}u`;
+};
+
+export type OddsRangeStat = {
+  label: string;
+  profit: number;
+  bets: number;
+  winRate: number | null;
+  roi: number | null;
+};
+
+export const ODDS_RANGES: { label: string; min: number }[] = [
+  { label: "1.01–1.29", min: 1.01 },
+  { label: "1.30–1.39", min: 1.3 },
+  { label: "1.40–1.49", min: 1.4 },
+  { label: "1.50–1.74", min: 1.5 },
+  { label: "1.75–1.99", min: 1.75 },
+  { label: "2.00–2.49", min: 2.0 },
+  { label: "2.50–2.99", min: 2.5 },
+  { label: "3.00–3.99", min: 3.0 },
+  { label: "4.00–4.99", min: 4.0 },
+  { label: "5.00+", min: 5.0 },
+];
+
+export const buildBetTypeProfit = (bets: AnalyticsBet[]): DivergingBarItem[] => {
+  const totals = new Map<FinalType, number>();
+
+  for (const bet of bets) {
+    totals.set(bet.finalType, (totals.get(bet.finalType) ?? 0) + bet.profit);
+  }
+
+  return [...totals.entries()].map(([type, profit]) => ({
+    label: FINAL_TYPE_LABELS[type],
+    value: Number(profit.toFixed(2)),
+  }));
+};
+
+export const buildOddsRangeProfit = (bets: AnalyticsBet[]): OddsRangeStat[] => {
+  return ODDS_RANGES.map((range, index) => {
+    const nextMin = ODDS_RANGES[index + 1]?.min;
+    const bucket = bets.filter(
+      (bet) =>
+        bet.finalOdds >= range.min &&
+        (nextMin === undefined || bet.finalOdds < nextMin),
+    );
+    const stats = calculatePerformance(bucket);
+
+    return {
+      label: range.label,
+      profit: Number(stats.profit.toFixed(2)),
+      bets: stats.totalBets,
+      winRate: stats.winRate,
+      roi: stats.roi,
+    };
+  });
+};
+
+export type BetTypeStat = {
+  betType: BetType;
+  label: string;
+  total: number;
+  won: number;
+  lost: number;
+  push: number;
+  winRate: number | null;
+};
+
+export const buildBetTypeStats = (bets: AnalyticsBet[]): BetTypeStat[] => {
+  const counts = new Map<
+    BetType,
+    { won: number; lost: number; push: number; total: number }
+  >();
+
+  for (const bet of bets) {
+    if (bet.legs.length !== 1) continue;
+    const leg = bet.legs[0];
+    const current = counts.get(leg.betType) ?? {
+      won: 0,
+      lost: 0,
+      push: 0,
+      total: 0,
+    };
+
+    current.total += 1;
+    if (bet.status === "won" || bet.status === "half_won") {
+      current.won += 1;
+    } else if (bet.status === "lost" || bet.status === "half_lost") {
+      current.lost += 1;
+    } else if (bet.status === "push") {
+      current.push += 1;
+    }
+
+    counts.set(leg.betType, current);
+  }
+
+  return [...counts.entries()]
+    .map(([betType, stat]) => {
+      const decided = stat.won + stat.lost;
+      return {
+        betType,
+        label: BET_TYPE_LABELS[betType],
+        ...stat,
+        winRate: decided > 0 ? Number(((stat.won / decided) * 100).toFixed(1)) : null,
+      };
+    })
+    .sort((a, b) => (b.winRate ?? -1) - (a.winRate ?? -1) || b.total - a.total);
 };
