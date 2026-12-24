@@ -112,8 +112,12 @@ export default function MultiLineChart<
               border: "1px solid var(--card-bt)",
               borderRadius: "var(--radius-md)",
               fontSize: "0.875rem",
+              textTransform: "capitalize",
             }}
-            labelStyle={{ color: "var(--text-light-xs)" }}
+            labelStyle={{
+              color: "var(--text-light-xs)",
+              textTransform: "capitalize",
+            }}
             labelFormatter={(label) =>
               xTickFormatter ? xTickFormatter(String(label)) : String(label)
             }

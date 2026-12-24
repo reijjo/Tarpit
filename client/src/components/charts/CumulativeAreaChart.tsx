@@ -66,7 +66,6 @@ export default function CumulativeAreaChart<
     : hasPositiveValues
       ? "var(--success-base)"
       : "var(--text-light-muted)";
-  const strokeColor = defaultColor;
   const formatValue =
     valueFormatter ??
     ((value: number) => `${value > 0 ? "+" : ""}${value.toFixed(2)}${unit}`);
@@ -85,13 +84,7 @@ export default function CumulativeAreaChart<
           onMouseLeave={() => onHoverIndex?.(null)}
         >
           <defs>
-            <linearGradient
-              id={strokeGradientId}
-              x1="0"
-              y1="0"
-              x2="0"
-              y2="1"
-            >
+            <linearGradient id={strokeGradientId} x1="0" y1="0" x2="0" y2="1">
               <stop
                 offset={`${zeroOffset * 100}%`}
                 stopColor="var(--success-base)"
@@ -202,13 +195,20 @@ export default function CumulativeAreaChart<
             labelFormatter={(label) =>
               xTickFormatter ? xTickFormatter(String(label)) : String(label)
             }
-            formatter={(value) => [formatValue(Number(value)), "Total"]}
+            formatter={(value) => [
+              <span key="value" style={Number(value) < 0 ? { color: "var(--error-light)" } : undefined}>
+                {formatValue(Number(value))}
+              </span>,
+              <span key="label" style={Number(value) < 0 ? { color: "var(--error-light)" } : undefined}>
+                Total
+              </span>,
+            ]}
           />
 
           <Area
             type="linear"
             dataKey={dataKey}
-            stroke={strokeColor}
+            stroke={defaultColor}
             strokeWidth={2.2}
             fill={`url(#${fillGradientId})`}
             dot={false}

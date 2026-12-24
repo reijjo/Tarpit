@@ -2,6 +2,8 @@
 
 import styles from "./charts.module.css";
 
+import type { ReactNode } from "react";
+
 import {
   Bar,
   BarChart,
@@ -18,19 +20,21 @@ export type DivergingBarItem = {
   value: number;
 };
 
-type DivergingBarChartProps = {
-  data: DivergingBarItem[];
+type DivergingBarChartProps<T extends DivergingBarItem> = {
+  data: T[];
   unit?: string;
   emptyMessage?: string;
   valueFormatter?: (value: number) => string;
+  renderTooltip?: (item: T) => ReactNode;
 };
 
-export default function DivergingBarChart({
+export default function DivergingBarChart<T extends DivergingBarItem>({
   data,
   unit = "u",
   emptyMessage = "No data for this period.",
   valueFormatter,
-}: DivergingBarChartProps) {
+  renderTooltip,
+}: DivergingBarChartProps<T>) {
   if (data.length === 0) {
     return (
       <div className={styles.chart_wrapper}>
@@ -83,8 +87,11 @@ export default function DivergingBarChart({
             dataKey="label"
             axisLine={false}
             tickLine={false}
-            width={88}
+            width="auto"
             tick={{ fill: "var(--text-light-s)", fontSize: 12 }}
+            tickFormatter={(label: string) =>
+              label.replace(/\b\w/g, (letter) => letter.toUpperCase())
+            }
           />
 
           <ReferenceLine
@@ -95,14 +102,34 @@ export default function DivergingBarChart({
 
           <Tooltip
             cursor={{ fill: "var(--card-b)", opacity: 0.25 }}
+            content={
+              renderTooltip
+                ? ({ active, payload }) => {
+                    if (!active || !payload?.length) return null;
+                    return (
+                      <div className={styles.tooltip}>
+                        {renderTooltip(payload[0].payload as T)}
+                      </div>
+                    );
+                  }
+                : undefined
+            }
             contentStyle={{
               background: "var(--primary-dark)",
               border: "1px solid var(--card-bt)",
               borderRadius: "var(--radius-md)",
               fontSize: "0.875rem",
+              textTransform: "capitalize",
             }}
             labelStyle={{ color: "var(--text-light-xs)" }}
-            formatter={(value) => [formatValue(Number(value)), "Profit"]}
+            formatter={(value) => [
+              <span key="value" style={Number(value) < 0 ? { color: "var(--error-light)" } : undefined}>
+                {formatValue(Number(value))}
+              </span>,
+              <span key="label" style={Number(value) < 0 ? { color: "var(--error-light)" } : undefined}>
+                Profit
+              </span>,
+            ]}
           />
 
           <Bar dataKey="value" maxBarSize={24} radius={3} />

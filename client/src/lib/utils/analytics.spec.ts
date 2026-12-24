@@ -3,6 +3,9 @@ import { describe, expect, test } from "bun:test";
 import type { Bet } from "@/lib/types/bets";
 
 import {
+  buildBetTypeProfit,
+  buildBetTypeStats,
+  buildOddsRangeProfit,
   buildProfitSeries,
   getCategories,
   getDateRange,
@@ -116,6 +119,105 @@ describe("analytics helpers", () => {
       { date: "2026-12-20", total: 2, NBA: 2, Football: 0 },
       { date: "2026-12-21", total: 2, NBA: 2, Football: 0 },
       { date: "2026-12-22", total: 1, NBA: 2, Football: -1 },
+    ]);
+  });
+
+  test("groups settled bet profit by finalType", () => {
+    const settled = toAnalyticsBets(
+      [
+        makeBet(1, "won", [{ categoryId: 1, eventDate: "2026-12-20" }], 2, 2),
+        makeBet(
+          2,
+          "lost",
+          [
+            { categoryId: 1, eventDate: "2026-12-21" },
+            { categoryId: 2, eventDate: "2026-12-21" },
+          ],
+          1,
+          3,
+        ),
+      ],
+      categories,
+    );
+
+    expect(buildBetTypeProfit(settled)).toEqual([
+      { label: "Single", value: 2 },
+      { label: "Double", value: -1 },
+    ]);
+  });
+
+  test("buckets settled bets into non-overlapping odds ranges with stats", () => {
+    const settled = toAnalyticsBets(
+      [
+        makeBet(1, "won", [{ categoryId: 1, eventDate: "2026-12-20" }], 2, 1.5),
+        makeBet(2, "lost", [{ categoryId: 1, eventDate: "2026-12-21" }], 2, 1.7),
+        makeBet(3, "won", [{ categoryId: 1, eventDate: "2026-12-22" }], 1, 5.5),
+      ],
+      categories,
+    );
+
+    const ranges = buildOddsRangeProfit(settled);
+    expect(ranges.find((r) => r.label === "1.50–1.74")).toEqual({
+      label: "1.50–1.74",
+      profit: -1,
+      bets: 2,
+      winRate: 50,
+      roi: -25,
+    });
+    expect(ranges.find((r) => r.label === "5.00+")).toEqual({
+      label: "5.00+",
+      profit: 4.5,
+      bets: 1,
+      winRate: 100,
+      roi: 450,
+    });
+  });
+
+  test("groups single-leg bets by selection type using the bet outcome", () => {
+    const betA = makeBet(
+      1,
+      "lost",
+      [
+        { categoryId: 1, eventDate: "2026-12-20" },
+        { categoryId: 1, eventDate: "2026-12-20" },
+      ],
+      1,
+      3,
+    );
+    betA.legs[0].betType = "moneyline";
+    betA.legs[0].result = "won";
+    betA.legs[1].betType = "over";
+    betA.legs[1].result = "pending";
+
+    const betB = makeBet(2, "push", [{ categoryId: 1, eventDate: "2026-12-21" }]);
+    betB.legs[0].betType = "over";
+    betB.legs[0].result = "pending";
+
+    const betC = makeBet(3, "won", [{ categoryId: 1, eventDate: "2026-12-22" }]);
+    betC.legs[0].betType = "correct_score";
+    betC.legs[0].result = "lost";
+
+    const settled = toAnalyticsBets([betA, betB, betC], categories);
+
+    expect(buildBetTypeStats(settled)).toEqual([
+      {
+        betType: "correct_score",
+        label: "Correct Score",
+        total: 1,
+        won: 1,
+        lost: 0,
+        push: 0,
+        winRate: 100,
+      },
+      {
+        betType: "over",
+        label: "Over",
+        total: 1,
+        won: 0,
+        lost: 0,
+        push: 1,
+        winRate: null,
+      },
     ]);
   });
 });
