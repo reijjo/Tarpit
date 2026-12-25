@@ -19,6 +19,7 @@ export type AnalyticsLeg = {
 
 export type AnalyticsBet = {
   id: number;
+  tipperId: number | null;
   date: string;
   category: string;
   stake: number;
@@ -84,6 +85,7 @@ export const toAnalyticsBets = (
 
     return {
       id: bet.id,
+      tipperId: bet.tipperId,
       date,
       category,
       stake,
@@ -194,16 +196,48 @@ export const ODDS_RANGES: { label: string; min: number }[] = [
   { label: "5.00+", min: 5.0 },
 ];
 
-export const buildBetTypeProfit = (bets: AnalyticsBet[]): DivergingBarItem[] => {
-  const totals = new Map<FinalType, number>();
+export const buildBetTypeProfitTotals = (bets: AnalyticsBet[]) => {
+  const totals = new Map<FinalType, { profit: number; bets: number }>();
 
   for (const bet of bets) {
-    totals.set(bet.finalType, (totals.get(bet.finalType) ?? 0) + bet.profit);
+    const total = totals.get(bet.finalType) ?? { profit: 0, bets: 0 };
+    total.profit += bet.profit;
+    total.bets += 1;
+    totals.set(bet.finalType, total);
   }
 
-  return [...totals.entries()].map(([type, profit]) => ({
+  return [...totals.entries()].map(([type, total]) => ({
     label: FINAL_TYPE_LABELS[type],
+    ...total,
+  }));
+};
+
+export const buildBetTypeProfit = (bets: AnalyticsBet[]): DivergingBarItem[] =>
+  buildBetTypeProfitTotals(bets).map(({ label, profit }) => ({
+    label,
     value: Number(profit.toFixed(2)),
+  }));
+
+export type TipperProfit = DivergingBarItem & { bets: number };
+
+export const buildTipperProfit = (
+  bets: AnalyticsBet[],
+  tippers: BetOption[],
+): TipperProfit[] => {
+  const names = new Map(tippers.map((tipper) => [tipper.id, tipper.name]));
+  const totals = new Map<number | null, { profit: number; bets: number }>();
+
+  for (const bet of bets) {
+    const current = totals.get(bet.tipperId) ?? { profit: 0, bets: 0 };
+    current.profit += bet.profit;
+    current.bets += 1;
+    totals.set(bet.tipperId, current);
+  }
+
+  return [...totals.entries()].map(([tipperId, total]) => ({
+    label: tipperId === null ? "No tipper" : (names.get(tipperId) ?? "Unknown tipper"),
+    value: Number(total.profit.toFixed(2)),
+    bets: total.bets,
   }));
 };
 

@@ -7,10 +7,12 @@ import {
   buildBetTypeStats,
   buildOddsRangeProfit,
   buildProfitSeries,
+  buildTipperProfit,
   getCategories,
   getDateRange,
   toAnalyticsBets,
 } from "./analytics";
+import { buildPersonalRecords } from "./analytics-records";
 
 const makeBet = (
   id: number,
@@ -146,6 +148,23 @@ describe("analytics helpers", () => {
     ]);
   });
 
+  test("groups tipper profit and keeps bets without a tipper", () => {
+    const settled = toAnalyticsBets(
+      [
+        { ...makeBet(1, "won", [{ categoryId: 1, eventDate: "2026-12-20" }], 2), tipperId: 7 },
+        { ...makeBet(2, "lost", [{ categoryId: 1, eventDate: "2026-12-21" }]), tipperId: 7 },
+        makeBet(3, "lost", [{ categoryId: 1, eventDate: "2026-12-21" }]),
+      ],
+      categories,
+    );
+
+    expect(buildTipperProfit(settled, [{ id: 7, name: "Alex" }])).toEqual([
+      { label: "Alex", value: 1, bets: 2 },
+      { label: "No tipper", value: -1, bets: 1 },
+    ]);
+    expect(buildTipperProfit([], [])).toEqual([]);
+  });
+
   test("buckets settled bets into non-overlapping odds ranges with stats", () => {
     const settled = toAnalyticsBets(
       [
@@ -219,5 +238,47 @@ describe("analytics helpers", () => {
         winRate: null,
       },
     ]);
+  });
+
+  test("builds personal records from settled bets without counting legs separately", () => {
+    const settled = toAnalyticsBets(
+      [
+        makeBet(6, "won", [
+          { categoryId: 2, eventDate: "2026-01-06" },
+          { categoryId: 2, eventDate: "2026-01-06" },
+        ], 2),
+        makeBet(1, "won", [{ categoryId: 1, eventDate: "2026-01-01" }], 2, 2),
+        makeBet(2, "half_won", [
+          { categoryId: 1, eventDate: "2026-01-01" },
+          { categoryId: 2, eventDate: "2026-01-02" },
+        ], 4, 3),
+        makeBet(3, "won", [{ categoryId: 2, eventDate: "2026-01-03" }], 1, 5),
+        makeBet(4, "push", [{ categoryId: 1, eventDate: "2026-01-04" }]),
+        makeBet(5, "lost", [{ categoryId: 1, eventDate: "2026-01-05" }], 5),
+        makeBet(7, "pending", [{ categoryId: 1, eventDate: "2026-01-07" }], 100, 100),
+      ],
+      categories,
+    );
+
+    const records = buildPersonalRecords(settled);
+    expect(records.biggestWin?.id).toBe(2);
+    expect(records.biggestLoss?.id).toBe(5);
+    expect(records.highestWinningOdds?.id).toBe(3);
+    expect(records.bestCategory).toEqual({ label: "Football", profit: 6, bets: 2 });
+    expect(records.bestBetType).toEqual({ label: "Double", profit: 6, bets: 2 });
+    expect(records.longestWinningStreak).toEqual({
+      count: 3,
+      profit: 10,
+      startDate: "2026-01-01",
+      endDate: "2026-01-03",
+    });
+    expect(buildPersonalRecords([])).toEqual({
+      biggestWin: null,
+      biggestLoss: null,
+      highestWinningOdds: null,
+      bestCategory: null,
+      bestBetType: null,
+      longestWinningStreak: null,
+    });
   });
 });

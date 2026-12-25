@@ -1,0 +1,11 @@
+.chart_area {
+  display: flex;
+  align-items: center;
+  flex: 1;
+  min-height: 240px;
+  width: 100%;
+
+  @media (width <= 680px) {
+    min-height: 190px;
+  }
+}

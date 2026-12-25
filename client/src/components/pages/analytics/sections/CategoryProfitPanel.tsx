@@ -1,6 +1,5 @@
-import chartStyles from "@/components/charts/charts.module.css";
-import sharedStyles from "../AnalyticsContent.module.css";
 import styles from "../AnalyticsPanel.module.css";
+import chartStyles from "@/components/charts/charts.module.css";
 
 import DivergingBarChart, {
   type DivergingBarItem,
@@ -14,7 +13,9 @@ import {
   formatUnits,
 } from "@/lib/utils/analytics";
 
-export type CategoryChartView = "line" | "bar";
+import ChartViewToggle, { type ChartView } from "../ChartViewToggle";
+
+export type CategoryChartView = ChartView;
 
 type CategoryProfitPanelProps = {
   seriesData: AnalyticsChartPoint[];
@@ -52,28 +53,11 @@ export default function CategoryProfitPanel({
               {formatShortDate(activePoint.date)}
             </span>
           )}
-          <div
-            className={styles.view_toggle}
-            role="group"
-            aria-label="Category chart view"
-          >
-            <button
-              type="button"
-              className={sharedStyles.chip}
-              aria-pressed={categoryView === "line"}
-              onClick={() => onCategoryViewChange("line")}
-            >
-              Line
-            </button>
-            <button
-              type="button"
-              className={sharedStyles.chip}
-              aria-pressed={categoryView === "bar"}
-              onClick={() => onCategoryViewChange("bar")}
-            >
-              Bar
-            </button>
-          </div>
+          <ChartViewToggle
+            label="Category chart view"
+            view={categoryView}
+            onChange={onCategoryViewChange}
+          />
         </div>
       </div>
       <p className={styles.subtitle}>
