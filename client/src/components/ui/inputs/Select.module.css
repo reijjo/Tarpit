@@ -19,8 +19,7 @@
   & svg {
     position: absolute;
     right: 0.65rem;
-    bottom: 50%;
-    transform: translateY(50%);
+    top: 55%;
     pointer-events: none;
   }
 }

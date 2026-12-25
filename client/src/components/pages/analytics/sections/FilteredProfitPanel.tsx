@@ -7,6 +7,9 @@ import chartStyles from "@/components/charts/charts.module.css";
 
 import { useMemo, useState } from "react";
 
+import DivergingBarChart, {
+  type DivergingBarItem,
+} from "@/components/charts/DivergingBarChart";
 import MultiLineChart from "@/components/charts/MultiLineChart";
 import Select from "@/components/ui/inputs/Select";
 import type { FinalType } from "@/lib/types/bets";
@@ -23,6 +26,7 @@ import {
 } from "@/lib/utils/analytics";
 import { FINAL_TYPE_OPTIONS } from "@/lib/utils/bet-options";
 
+import ChartViewToggle, { type ChartView } from "../ChartViewToggle";
 import { toggleSelection } from "../toggleSelection";
 
 export default function FilteredProfitPanel({
@@ -33,6 +37,7 @@ export default function FilteredProfitPanel({
   const [range, setRange] = useState<AnalyticsRange>("all");
   const [types, setTypes] = useState<FinalType[]>([]);
   const [selectedCategories, setSelectedCategories] = useState<string[]>([]);
+  const [view, setView] = useState<ChartView>("line");
 
   const categories = useMemo(() => getCategories(bets), [bets]);
   const bounds = useMemo(() => getDateRange(bets, range), [bets, range]);
@@ -61,13 +66,27 @@ export default function FilteredProfitPanel({
     label: category,
     color: CHART_COLORS[categories.indexOf(category) % CHART_COLORS.length],
   }));
+  const lastPoint = data.at(-1);
+  const barData: DivergingBarItem[] = lastPoint
+    ? series.map((item) => ({
+        label: item.label,
+        value: Number(lastPoint[item.key] ?? 0),
+      }))
+    : [];
 
   return (
     <section className={styles.panel}>
-      <h2 className={styles.panel_title}>Filtered profit by category</h2>
+      <div className={styles.panel_header}>
+        <h2 className={styles.panel_title}>Filtered profit by category</h2>
+        <ChartViewToggle
+          label="Filtered category chart view"
+          view={view}
+          onChange={setView}
+        />
+      </div>
       <p className={styles.subtitle}>
-        Cumulative profit for each category. Multi-category bets appear under
-        Mixed.
+        {view === "line" ? "Cumulative" : "Net"} profit for each category.
+        Multi-category bets appear under Mixed.
       </p>
       <div className={filterStyles.filters}>
         <Select<AnalyticsRange>
@@ -109,7 +128,9 @@ export default function FilteredProfitPanel({
             className={sharedStyles.chip}
             aria-pressed={types.includes(value)}
             onClick={() =>
-              setTypes((prev) => toggleSelection(prev, value, FINAL_TYPE_OPTIONS.length))
+              setTypes((prev) =>
+                toggleSelection(prev, value, FINAL_TYPE_OPTIONS.length),
+              )
             }
           >
             {label}
@@ -147,7 +168,7 @@ export default function FilteredProfitPanel({
           ))}
         </div>
       )}
-      {data.length > 0 && (
+      {view === "line" && data.length > 0 && (
         <div className={chartStyles.legend}>
           {series.map((item) => (
             <span key={item.key} className={chartStyles.legend_item}>
@@ -160,14 +181,22 @@ export default function FilteredProfitPanel({
           ))}
         </div>
       )}
-      <MultiLineChart
-        data={data}
-        xKey="date"
-        series={series}
-        emptyMessage="No settled bets match these filters."
-        xTickFormatter={formatShortDate}
-        valueFormatter={formatUnits}
-      />
+      {view === "line" ? (
+        <MultiLineChart
+          data={data}
+          xKey="date"
+          series={series}
+          emptyMessage="No settled bets match these filters."
+          xTickFormatter={formatShortDate}
+          valueFormatter={formatUnits}
+        />
+      ) : (
+        <DivergingBarChart
+          data={barData}
+          emptyMessage="No settled bets match these filters."
+          valueFormatter={formatUnits}
+        />
+      )}
     </section>
   );
 }

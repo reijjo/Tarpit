@@ -1,6 +1,5 @@
 import chartStyles from "@/components/charts/charts.module.css";
 import panelStyles from "../AnalyticsPanel.module.css";
-import styles from "./TypeOdds.module.css";
 
 import DivergingBarChart from "@/components/charts/DivergingBarChart";
 import VerticalBarChart from "@/components/charts/VerticalBarChart";
@@ -65,7 +64,7 @@ export default function TypeOdds({ bets }: TypeOddsProps) {
   const hasOddsData = oddsRangeData.some((item) => item.bets > 0);
 
   return (
-    <div className={styles.cards}>
+    <div className={panelStyles.panel_grid}>
       <section className={panelStyles.panel}>
         <div className={panelStyles.panel_header}>
           <h2 className={panelStyles.panel_title}>Profit by bet type</h2>

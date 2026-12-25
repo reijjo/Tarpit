@@ -76,10 +76,11 @@ const categories = [
 ];
 
 test("profit by category toggles between line and bar chart views", () => {
-  render(<AnalyticsContent bets={bets} categories={categories} />);
+  render(<AnalyticsContent bets={bets} categories={categories} tippers={[]} />);
 
-  const lineBtn = screen.getByRole("button", { name: "Line" });
-  const barBtn = screen.getByRole("button", { name: "Bar" });
+  const views = screen.getByRole("group", { name: "Category chart view" });
+  const lineBtn = within(views).getByRole("button", { name: "Line" });
+  const barBtn = within(views).getByRole("button", { name: "Bar" });
 
   expect(lineBtn.getAttribute("aria-pressed")).toBe("false");
   expect(barBtn.getAttribute("aria-pressed")).toBe("true");
@@ -107,7 +108,7 @@ test.each([
   ["Uncategorized", [{ id: 1, name: "nba" }, { id: 2, name: "uncategorized" }]],
   ["Other", [{ id: 1, name: "nba" }]],
 ])("filters settled bets by %s", (category, availableCategories) => {
-  render(<AnalyticsContent bets={bets} categories={availableCategories} />);
+  render(<AnalyticsContent bets={bets} categories={availableCategories} tippers={[]} />);
 
   const filter = within(screen.getByRole("group", { name: "Categories" })).getByRole(
     "button",
@@ -123,7 +124,7 @@ test.each([
 });
 
 test("renders profit by bet type, odds range, and outcomes by bet type panels", () => {
-  render(<AnalyticsContent bets={bets} categories={categories} />);
+  render(<AnalyticsContent bets={bets} categories={categories} tippers={[]} />);
 
   expect(
     screen.getByRole("heading", { name: "Profit by bet type" }),
@@ -134,4 +135,52 @@ test("renders profit by bet type, odds range, and outcomes by bet type panels", 
   expect(
     screen.getByRole("heading", { name: "Outcomes by bet type" }),
   ).toBeTruthy();
+  expect(
+    screen.getByRole("heading", { name: "Profit by tipper" }),
+  ).toBeTruthy();
+});
+
+test("calendar ignores the page date range while following category selection", () => {
+  const earlierBet: Bet = {
+    ...bets[0],
+    id: 3,
+    legs: [{ ...bets[0].legs[0], id: 31, betId: 3, eventDate: "2026-01-01" }],
+  };
+  render(<AnalyticsContent bets={[earlierBet, ...bets]} categories={categories} tippers={[]} />);
+
+  fireEvent.change(screen.getByRole("combobox", { name: "Calendar year" }), {
+    target: { value: "2026" },
+  });
+  fireEvent.change(screen.getByRole("combobox", { name: "Date range" }), {
+    target: { value: "7" },
+  });
+
+  expect(screen.getByRole("button", { name: /Thursday, 1 January 2026, \+2\.00u/ })).toBeTruthy();
+
+  fireEvent.click(within(screen.getByRole("group", { name: "Categories" })).getByRole("button", { name: "Football" }));
+  expect(screen.getByRole("button", { name: /Thursday, 1 January 2026, no settled bets/ })).toBeTruthy();
+});
+
+test("personal records sit above the calendar and follow global filters", () => {
+  const earlierBet: Bet = {
+    ...bets[0],
+    id: 3,
+    stake: 10,
+    legs: [{ ...bets[0].legs[0], id: 31, betId: 3, eventDate: "2026-01-01" }],
+  };
+  render(<AnalyticsContent bets={[earlierBet, ...bets]} categories={categories} tippers={[]} />);
+
+  const records = screen.getByRole("region", { name: "Personal Records" });
+  const winCard = within(records).getByText("Biggest win").closest("article")!;
+  const headings = screen.getAllByRole("heading").map((heading) => heading.textContent);
+  expect(headings.indexOf("Personal Records")).toBeLessThan(headings.indexOf("Daily profit calendar"));
+  expect(within(winCard).getByText("+10.00u")).toBeTruthy();
+
+  fireEvent.change(screen.getByRole("combobox", { name: "Date range" }), {
+    target: { value: "7" },
+  });
+  expect(within(winCard).getByText("+2.00u")).toBeTruthy();
+
+  fireEvent.click(within(screen.getByRole("group", { name: "Categories" })).getByRole("button", { name: "Football" }));
+  expect(within(winCard).getByText("—")).toBeTruthy();
 });

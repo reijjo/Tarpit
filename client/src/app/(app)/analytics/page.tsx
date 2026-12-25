@@ -23,7 +23,11 @@ export default async function Analytics() {
 
   return (
     <main className="wrapper">
-      <AnalyticsContent bets={bets.data} categories={options.data.categories} />
+      <AnalyticsContent
+        bets={bets.data}
+        categories={options.data.categories}
+        tippers={options.data.tippers}
+      />
     </main>
   );
 }

@@ -1,6 +1,7 @@
 "use client";
 
 import styles from "./AnalyticsContent.module.css";
+import panelStyles from "./AnalyticsPanel.module.css";
 
 import { useMemo, useState } from "react";
 
@@ -26,12 +27,16 @@ import CategoryProfitPanel, {
 } from "./sections/CategoryProfitPanel";
 import CumulativeProfitPanel from "./sections/CumulativeProfitPanel";
 import FilteredProfitPanel from "./sections/FilteredProfitPanel";
+import PersonalRecordsPanel from "./sections/PersonalRecordsPanel";
+import ProfitCalendarPanel from "./sections/ProfitCalendarPanel";
 import SelectionTypeProfitPanel from "./sections/SelectionTypeProfitPanel";
+import TipperProfitPanel from "./sections/TipperProfitPanel";
 import TypeOdds from "./sections/TypeOdds";
 
 type AnalyticsContentProps = {
   bets: Bet[];
   categories: BetOption[];
+  tippers: BetOption[];
 };
 
 const SYNC_ID = "analytics-profit";
@@ -39,6 +44,7 @@ const SYNC_ID = "analytics-profit";
 export default function AnalyticsContent({
   bets,
   categories,
+  tippers,
 }: AnalyticsContentProps) {
   const [range, setRange] = useState<AnalyticsRange>("all");
   const [selected, setSelected] = useState<string[]>([]);
@@ -147,7 +153,14 @@ export default function AnalyticsContent({
 
       <BetTypePanel bets={filtered} />
 
-      <SelectionTypeProfitPanel bets={filtered} />
+      <div className={panelStyles.panel_grid}>
+        <SelectionTypeProfitPanel bets={filtered} />
+        <TipperProfitPanel bets={filtered} tippers={tippers} />
+      </div>
+
+      <PersonalRecordsPanel bets={filtered} />
+
+      <ProfitCalendarPanel bets={settled} selectedCategories={selected} />
 
       <p className={styles.footer_note}>
         Each bet counts once. Multi-category bets appear under Mixed.
