@@ -16,7 +16,7 @@ afterEach(cleanup);
 const bets: AnalyticsBet[] = [
   {
     id: 1,
-    tipperId: null,
+    tipperId: 10,
     date: "2026-12-20",
     category: "NBA",
     stake: 2,
@@ -40,6 +40,11 @@ const bets: AnalyticsBet[] = [
     profit: -1,
     legs: [],
   },
+];
+
+const tippers = [
+  { id: 10, name: "Alex" },
+  { id: 20, name: "UnusedTipper" },
 ];
 
 test("filtered profit starts as a line chart and switches views", () => {
@@ -82,5 +87,36 @@ test("bar view follows the filtered bets and keeps the view after reset", () => 
 
   fireEvent.click(screen.getByRole("button", { name: "Reset" }));
   expect(bar.getAttribute("aria-pressed")).toBe("true");
+  expect(screen.queryByText("No settled bets match these filters.")).toBeNull();
+});
+
+test("tipper filter chips filter settled bets and reset cleanly", () => {
+  render(<FilteredProfitPanel bets={bets} tippers={tippers} />);
+
+  const group = screen.getByRole("group", { name: "Filtered chart tippers" });
+  const allBtn = within(group).getByRole("button", { name: "All tippers" });
+  const alexBtn = within(group).getByRole("button", { name: "Alex" });
+  const noTipperBtn = within(group).getByRole("button", { name: "No tipper" });
+
+  expect(within(group).queryByRole("button", { name: "UnusedTipper" })).toBeNull();
+  expect(allBtn.getAttribute("aria-pressed")).toBe("true");
+
+  // Select Football (which has tipperId: null) + Alex -> no matches
+  const catGroup = screen.getByRole("group", { name: "Filtered chart categories" });
+  fireEvent.click(within(catGroup).getByRole("button", { name: "Football" }));
+  fireEvent.click(alexBtn);
+  expect(alexBtn.getAttribute("aria-pressed")).toBe("true");
+  expect(screen.getByText("No settled bets match these filters.")).toBeTruthy();
+
+  // Selecting No tipper as well (all options selected) clears back to All tippers
+  fireEvent.click(noTipperBtn);
+  expect(allBtn.getAttribute("aria-pressed")).toBe("true");
+  expect(screen.queryByText("No settled bets match these filters.")).toBeNull();
+
+  // Filter by Alex only, then Reset restores All tippers
+  fireEvent.click(alexBtn);
+  expect(screen.getByText("No settled bets match these filters.")).toBeTruthy();
+  fireEvent.click(screen.getByRole("button", { name: "Reset" }));
+  expect(allBtn.getAttribute("aria-pressed")).toBe("true");
   expect(screen.queryByText("No settled bets match these filters.")).toBeNull();
 });

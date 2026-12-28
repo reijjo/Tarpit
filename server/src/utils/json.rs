@@ -6,7 +6,10 @@ pub fn parse_json<T>(payload: Result<Json<T>, JsonRejection>) -> Result<T, AppEr
     match payload {
         Ok(Json(payload)) => Ok(payload),
         Err(error) => {
-            tracing::warn!("JSON problems: {}", error.body_text());
+            tracing::warn!(
+                status = error.status().as_u16(),
+                "Invalid JSON request body"
+            );
 
             Err(AppError::BadRequest(ErrorDetails {
                 error: "INVALID_JSON".to_string(),

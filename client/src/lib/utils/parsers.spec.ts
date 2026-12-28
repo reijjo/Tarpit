@@ -5,6 +5,7 @@ import type { RecentBet } from "@/lib/types/dashboard";
 import {
   calculatePerformance,
   calculateProfitHistory,
+  formatStake,
   isAllDrawBet,
 } from "./parsers";
 
@@ -84,5 +85,13 @@ describe("dashboard calculations", () => {
       { date: "2026-01-01", profit: 15 },
       { date: "2026-01-03", profit: 5 },
     ]);
+  });
+
+  test("formats stake units without trailing zeros or leading zero under 1", () => {
+    expect(formatStake(20)).toBe("20u");
+    expect(formatStake("1.50")).toBe("1.5u");
+    expect(formatStake(0.5)).toBe(".5u");
+    expect(formatStake(1.25)).toBe("1.25u");
+    expect(formatStake(0)).toBe("0u");
   });
 });

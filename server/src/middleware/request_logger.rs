@@ -10,12 +10,16 @@ pub fn request_logger(router: Router) -> Router {
                 tracing::info_span!(
                     "http",
                     method = %req.method(),
-                    uri = %req.uri()
+                    path = %req.uri().path()
                 )
             })
             .on_request(())
             .on_response(|res: &Response, duration: Duration, _: &tracing::Span| {
-                tracing::info!("{} ({} ms)", res.status().as_u16(), duration.as_millis());
+                tracing::info!(
+                    status = res.status().as_u16(),
+                    latency_ms = duration.as_millis(),
+                    "response"
+                );
             })
             .on_eos(())
             .on_failure(()),

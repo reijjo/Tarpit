@@ -1,7 +1,7 @@
 import styles from "./StakeOddsProfit.module.css";
 
 import { BetStatus } from "@/lib/types/bets";
-import { calculateProfit } from "@/lib/utils/parsers";
+import { calculateProfit, formatStake } from "@/lib/utils/parsers";
 
 type StakeOddsProfitProps = {
   stake: number;
@@ -18,7 +18,7 @@ export default function StakeOddsProfit({
     <div className={styles.stake_odds_profit}>
       <div className={styles.stake_wrapper}>
         <span className={styles.stake_label}>Stake</span>
-        <span className={`font-nums`}>{Number(stake).toFixed(2)}u</span>
+        <span className={`font-nums`}>{formatStake(stake)}</span>
       </div>
       <div className={styles.stake_wrapper}>
         <span className={styles.stake_label}>Odds</span>

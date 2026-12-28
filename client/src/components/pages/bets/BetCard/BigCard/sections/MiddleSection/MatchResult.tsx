@@ -5,7 +5,7 @@ import { useActionState, useEffect, useRef } from "react";
 import Button from "@/components/ui/button/Button";
 import TextInput from "@/components/ui/inputs/TextInput";
 import Notification from "@/components/ui/notification/Notification";
-import { addResults } from "@/lib/actions/bets/bets";
+import { addResults } from "@/lib/actions/bets/bet-results";
 import { initialAddResultsState } from "@/lib/forms/add-results-state";
 import type { BetLeg } from "@/lib/types/bets";
 

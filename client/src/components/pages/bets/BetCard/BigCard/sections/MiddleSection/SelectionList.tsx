@@ -4,7 +4,7 @@ import { useState } from "react";
 
 import StatusDropdown from "@/components/pages/bets/status-dropdown/StatusDropdown";
 import Notification from "@/components/ui/notification/Notification";
-import { updateBetSelectionResults } from "@/lib/actions/bets/bets";
+import { updateBetSelectionResults } from "@/lib/actions/bets/bet-results";
 import type { BetLeg, BetStatus } from "@/lib/types/bets";
 import { formatStoredSelection } from "@/lib/utils/parsers";
 

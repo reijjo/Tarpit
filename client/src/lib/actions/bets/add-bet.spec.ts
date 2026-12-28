@@ -1,0 +1,202 @@
+import { beforeEach, describe, expect, test } from "bun:test";
+
+import { AddBetState, initialAddBetState } from "@/lib/forms/addbet-state";
+
+import { redirectMock } from "../../../../test-setup";
+import { mockAddNewBet, mockRevalidatePath } from "./test-mocks";
+
+const { addBet } = await import("./add-bet");
+
+const existingLeg = {
+  id: "leg-1",
+  homeTeam: "Arsenal",
+  awayTeam: "Chelsea",
+  category: "Premier League",
+  eventDate: "2026-12-05",
+  betType: "moneyline" as const,
+  livebet: false,
+  odds: 1.95,
+  selections: [{ id: "sel-1", selection: "Arsenal", result: null }],
+};
+
+describe("addBet continue intent", () => {
+  test("moves to step 2 when at least one leg exists and required fields are empty", async () => {
+    const prevState: AddBetState = {
+      ...initialAddBetState,
+      values: {
+        ...initialAddBetState.values,
+        legs: [existingLeg],
+      },
+    };
+
+    const formData = new FormData();
+    formData.set("intent", "continue");
+    formData.set("betType", "moneyline");
+    formData.set("odds", "");
+
+    const result = await addBet(prevState, formData);
+
+    expect(result.step).toBe(2);
+    expect(result.success).toBe(true);
+    expect(result.values.legs).toEqual([existingLeg]);
+  });
+
+  test("stays on step 1 with errors when no legs exist and fields are empty", async () => {
+    const formData = new FormData();
+    formData.set("intent", "continue");
+    formData.set("betType", "moneyline");
+    formData.set("odds", "");
+
+    const result = await addBet(initialAddBetState, formData);
+
+    expect(result.step).toBe(1);
+    expect(result.success).toBe(false);
+    expect(result.errors.odds).toBeDefined();
+  });
+
+  test("validates new leg when legs exist and odds is provided without selection", async () => {
+    const prevState: AddBetState = {
+      ...initialAddBetState,
+      values: {
+        ...initialAddBetState.values,
+        legs: [existingLeg],
+      },
+    };
+
+    const formData = new FormData();
+    formData.set("intent", "continue");
+    formData.set("betType", "moneyline");
+    formData.set("odds", "2.1");
+
+    const result = await addBet(prevState, formData);
+
+    expect(result.step).toBe(1);
+    expect(result.success).toBe(false);
+    expect(result.errors.selections).toBeDefined();
+  });
+});
+
+describe("addBet edit-leg intent", () => {
+  test("updates the matching leg and preserves its id on valid input", async () => {
+    const prevState: AddBetState = {
+      ...initialAddBetState,
+      values: {
+        ...initialAddBetState.values,
+        legs: [existingLeg],
+      },
+    };
+
+    const formData = new FormData();
+    formData.set("intent", "edit-leg");
+    formData.set("legId", "leg-1");
+    formData.set("homeTeam", "Arsenal");
+    formData.set("awayTeam", "Chelsea");
+    formData.set("category", "Premier League");
+    formData.set("eventDate", "2026-12-05");
+    formData.set("betType", "three_way");
+    formData.set("odds", "2.25");
+    formData.set("selection", "Arsenal");
+
+    const result = await addBet(prevState, formData);
+
+    expect(result.success).toBe(true);
+    expect(result.step).toBe(1);
+    expect(result.values.legs).toHaveLength(1);
+    expect(result.values.legs[0]).toMatchObject({
+      id: "leg-1",
+      betType: "three_way",
+      odds: 2.25,
+    });
+    expect(result.values.legs[0].selections[0].selection).toBe("Arsenal");
+  });
+
+  test("returns errors and preserves currentLeg when edited leg is invalid", async () => {
+    const prevState: AddBetState = {
+      ...initialAddBetState,
+      values: {
+        ...initialAddBetState.values,
+        legs: [existingLeg],
+      },
+    };
+
+    const formData = new FormData();
+    formData.set("intent", "edit-leg");
+    formData.set("legId", "leg-1");
+    formData.set("homeTeam", "Arsenal");
+    formData.set("awayTeam", "Chelsea");
+    formData.set("category", "Premier League");
+    formData.set("eventDate", "2026-12-05");
+    formData.set("betType", "moneyline");
+    formData.set("odds", "2.1");
+
+    const result = await addBet(prevState, formData);
+
+    expect(result.success).toBe(false);
+    expect(result.errors.selections).toBeDefined();
+    expect(result.values.legs).toEqual([existingLeg]);
+    expect(result.values.currentLeg.odds).toBe(2.1);
+  });
+});
+
+describe("addBet finish intent", () => {
+  beforeEach(() => {
+    mockRevalidatePath.mockClear();
+    redirectMock.mockClear();
+    mockAddNewBet.mockClear();
+  });
+
+  test("returns step 2 error and preserves betDetails when addNewBet fails", async () => {
+    mockAddNewBet.mockResolvedValueOnce({
+      success: false,
+      message: "Failed to add new bet",
+    });
+
+    const prevState: AddBetState = {
+      ...initialAddBetState,
+      step: 2,
+      values: {
+        ...initialAddBetState.values,
+        legs: [existingLeg],
+      },
+    };
+
+    const formData = new FormData();
+    formData.set("intent", "finish");
+    formData.set("stake", "10");
+    formData.set("finalOdds", "1.95");
+    formData.set("finalType", "single");
+
+    const result = await addBet(prevState, formData);
+
+    expect(result.step).toBe(2);
+    expect(result.success).toBe(false);
+    expect(result.errors.form).toEqual(["Failed to add new bet"]);
+    expect(result.values.betDetails.stake).toBe(10);
+    expect(mockRevalidatePath).not.toHaveBeenCalled();
+    expect(redirectMock).not.toHaveBeenCalled();
+  });
+
+  test("revalidates and redirects to /bets when addNewBet succeeds", async () => {
+    const prevState: AddBetState = {
+      ...initialAddBetState,
+      step: 2,
+      values: {
+        ...initialAddBetState.values,
+        legs: [existingLeg],
+      },
+    };
+
+    const formData = new FormData();
+    formData.set("intent", "finish");
+    formData.set("stake", "10");
+    formData.set("finalOdds", "1.95");
+    formData.set("finalType", "single");
+
+    await expect(addBet(prevState, formData)).rejects.toThrow(
+      "NEXT_REDIRECT:/bets",
+    );
+
+    expect(mockRevalidatePath).toHaveBeenCalledWith("/bets");
+    expect(redirectMock).toHaveBeenCalledWith("/bets");
+  });
+});

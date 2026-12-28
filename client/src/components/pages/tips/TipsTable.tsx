@@ -6,6 +6,7 @@ import { BET_TYPE_LABELS, FINAL_TYPE_LABELS } from "@/lib/utils/bet-options";
 import {
   calculateProfit,
   formatBetDate,
+  formatStake,
   formatStoredSelection,
   getProfit,
   parseLeague,
@@ -136,7 +137,7 @@ export default function TipsTable({
                       ))}
                     </div>
                   </td>
-                  <td className="font-nums">{stake}u</td>
+                  <td className="font-nums">{formatStake(stake)}</td>
                   <td className="font-nums">{odds.toFixed(2)}</td>
                   <td>
                     <span

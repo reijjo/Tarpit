@@ -147,7 +147,7 @@ export default function AnalyticsContent({
         onHoverIndex={setHoverIndex}
       />
 
-      <FilteredProfitPanel bets={settled} />
+      <FilteredProfitPanel bets={settled} tippers={tippers} />
 
       <TypeOdds bets={filtered} />
 

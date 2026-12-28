@@ -13,7 +13,7 @@ use std::time::Duration;
 use time::Duration as SessionDuration;
 use tokio::{net::TcpListener, signal, task::AbortHandle};
 use tower_sessions::{ExpiredDeletion, SessionManagerLayer};
-use tower_sessions_sqlx_store::{PostgresStore, sqlx::PgPool};
+use tower_sessions_sqlx_store::PostgresStore;
 
 use crate::{app::create_app, config::Config};
 
@@ -33,7 +33,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     tracing::info!("Connected to PostgreSQL");
 
     // Login session
-    let session_pool = PgPool::connect(&config.database_url).await?;
+    let session_pool = db::connect_session_db(&config.database_url).await?;
     let session_store = PostgresStore::new(session_pool);
     session_store.migrate().await?;
 
@@ -45,6 +45,8 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     );
 
     let session_layer = SessionManagerLayer::new(session_store)
+        .with_http_only(true)
+        .with_same_site(tower_sessions::cookie::SameSite::Strict)
         .with_secure(config.session_cookie_secure)
         .with_expiry(tower_sessions::Expiry::OnInactivity(SessionDuration::days(
             7,

@@ -252,6 +252,7 @@ export const getUserTipSportBookmaker = async (
           ...(await getSessionHeaders()),
           "Content-Type": "application/json",
         },
+        cache: "no-store",
       },
     );
 

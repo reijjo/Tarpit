@@ -113,7 +113,7 @@ pub async fn update_bet(
 
     let bet = update_user_bet(&state.db, user_id, bet_id, &data).await?;
 
-    tracing::info!("bet: {:#?}", bet);
+    tracing::info!(bet_id = bet.id, "Updated bet");
 
     Ok((
         StatusCode::OK,

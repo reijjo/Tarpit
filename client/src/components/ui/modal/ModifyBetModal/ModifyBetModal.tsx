@@ -8,7 +8,7 @@ import { useRouter } from "next/navigation";
 
 import StatusDropdown from "@/components/pages/bets/status-dropdown/StatusDropdown";
 import Notification from "@/components/ui/notification/Notification";
-import { modifyBetForm } from "@/lib/actions/bets/bets";
+import { modifyBetForm } from "@/lib/actions/bets/modify-bet";
 import {
   type ModifyBetLegValues,
   buildInitialModifyBetLegs,
