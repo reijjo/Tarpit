@@ -7,6 +7,12 @@
   font-size: 0.875rem;
 }
 
+.full {
+  display: grid;
+  place-items: center;
+  height: min(100dvh, 100%);
+}
+
 .spinner {
   flex: none;
   width: 1.125rem;

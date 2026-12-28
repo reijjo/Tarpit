@@ -35,15 +35,12 @@ export default function TipsContent({ tips }: TipsContentProps) {
     <div className={styles.tips_content}>
       <section className={styles.tips_section}>
         <h2 className={styles.section_title}>Today&apos;s tips</h2>
-        <TipsTable
-          tips={todaysTips}
-          emptyMessage="No tips for today yet."
-        />
+        <TipsTable tips={todaysTips} emptyMessage="No tips for today yet." />
       </section>
 
       <section className={styles.tips_section}>
         <h2 className={styles.section_title}>Recap</h2>
-        <TipsSummary tips={previousTips} />
+        <TipsSummary tips={[...todaysTips, ...previousTips]} />
       </section>
 
       <section className={styles.tips_section}>

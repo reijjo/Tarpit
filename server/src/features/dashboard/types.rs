@@ -24,6 +24,7 @@ pub struct RecentBet {
     pub stake: Decimal,
     pub final_odds: Decimal,
     pub final_type: FinalType,
+    pub is_all_draw_bet: bool,
     pub status: BetStatus,
     pub freebet: bool,
     pub event_date: NaiveDate,

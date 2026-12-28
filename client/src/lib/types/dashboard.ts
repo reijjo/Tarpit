@@ -14,6 +14,7 @@ export type RecentBet = {
   stake: string;
   finalOdds: string;
   finalType: FinalType;
+  isAllDrawBet: boolean;
   status: BetStatus;
   freebet: boolean;
   eventDate: string;

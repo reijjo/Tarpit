@@ -8,7 +8,12 @@ import type {
 } from "@/lib/types/bets";
 
 import { BET_TYPE_LABELS, FINAL_TYPE_LABELS } from "./bet-options";
-import { calculatePerformance, getProfit, parseLeague } from "./parsers";
+import {
+  calculatePerformance,
+  getProfit,
+  isAllDrawBet,
+  parseLeague,
+} from "./parsers";
 
 export type AnalyticsRange = "7" | "30" | "90" | "all";
 
@@ -25,6 +30,7 @@ export type AnalyticsBet = {
   stake: number;
   finalOdds: number;
   finalType: FinalType;
+  isAllDrawBet: boolean;
   status: BetStatus;
   profit: number;
   legs: AnalyticsLeg[];
@@ -91,6 +97,7 @@ export const toAnalyticsBets = (
       stake,
       finalOdds,
       finalType: bet.finalType,
+      isAllDrawBet: isAllDrawBet(bet.legs),
       status: bet.status,
       profit: getProfit(stake, finalOdds, bet.status),
       legs: bet.legs.map((leg) => ({
