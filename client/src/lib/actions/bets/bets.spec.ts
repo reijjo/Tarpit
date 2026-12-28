@@ -2,8 +2,8 @@ import { beforeEach, describe, expect, mock, test } from "bun:test";
 
 import { AddBetState, initialAddBetState } from "@/lib/forms/addbet-state";
 import {
-  initialModifyBetState,
   type ModifyBetState,
+  initialModifyBetState,
 } from "@/lib/forms/modifybet-state";
 import type { ApiResponse } from "@/lib/types/api";
 import type { Bet } from "@/lib/types/bets";
@@ -40,7 +40,7 @@ mock.module("@/lib/services/bets", () => ({
   modifyBetLeg: mockModifyBetLeg,
 }));
 
-const { addBet, modifyBetForm, removeBet } = await import("./bets");
+const { addBet, modifyBetForm, removeBet, updateBet } = await import("./bets");
 
 const existingLeg = {
   id: "leg-1",
@@ -233,6 +233,29 @@ describe("addBet finish intent", () => {
 
     expect(mockRevalidatePath).toHaveBeenCalledWith("/bets");
     expect(redirectMock).toHaveBeenCalledWith("/bets");
+  });
+});
+
+describe("updateBet", () => {
+  beforeEach(() => {
+    mockModifyBet.mockClear();
+    mockRevalidatePath.mockClear();
+  });
+
+  test("revalidates tips only after a successful status update", async () => {
+    await updateBet(1, { status: "won" });
+
+    expect(mockRevalidatePath).toHaveBeenCalledWith("/tips");
+
+    mockRevalidatePath.mockClear();
+    mockModifyBet.mockResolvedValueOnce({
+      success: false,
+      message: "Update failed",
+    });
+
+    await updateBet(1, { status: "lost" });
+
+    expect(mockRevalidatePath).not.toHaveBeenCalled();
   });
 });
 

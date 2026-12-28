@@ -13,6 +13,7 @@ import {
   toAnalyticsBets,
 } from "./analytics";
 import { buildPersonalRecords } from "./analytics-records";
+import { calculatePerformance } from "./parsers";
 
 const makeBet = (
   id: number,
@@ -54,6 +55,30 @@ describe("analytics helpers", () => {
     { id: 1, name: "nba" },
     { id: 2, name: "football" },
   ];
+
+  test("carries the all-draw exclusion into average odds", () => {
+    const regular = makeBet(1, "won", [
+      { categoryId: 1, eventDate: "2026-12-20" },
+    ]);
+    const allDraw = makeBet(
+      2,
+      "lost",
+      Array(3).fill({ categoryId: 1, eventDate: "2026-12-20" }),
+      1,
+      20,
+    );
+    allDraw.legs = allDraw.legs.map((leg) => ({
+      ...leg,
+      betType: "three_way",
+      selections: [{ id: "draw", selection: "Home/Away Draw", result: null }],
+    }));
+
+    const stats = calculatePerformance(
+      toAnalyticsBets([regular, allDraw], categories),
+    );
+    expect(stats.averageOdds).toBe(2);
+    expect(stats.totalBets).toBe(2);
+  });
 
   test("excludes pending bets, uses latest leg date, and groups multi-category bets as Mixed", () => {
     const settled = toAnalyticsBets(

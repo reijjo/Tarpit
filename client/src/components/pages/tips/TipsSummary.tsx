@@ -1,7 +1,7 @@
 import styles from "./TipsList.module.css";
 
 import type { Tip } from "@/lib/types/tips";
-import { calculatePerformance } from "@/lib/utils/parsers";
+import { calculatePerformance, isAllDrawBet } from "@/lib/utils/parsers";
 
 type TipsSummaryProps = {
   tips: Tip[];
@@ -26,7 +26,9 @@ export default function TipsSummary({ tips }: TipsSummaryProps) {
     lost,
     push,
     pending,
-  } = calculatePerformance(tips);
+  } = calculatePerformance(
+    tips.map((tip) => ({ ...tip, isAllDrawBet: isAllDrawBet(tip.legs) })),
+  );
 
   const settledCount = won + lost + push;
 

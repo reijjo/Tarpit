@@ -54,6 +54,10 @@ pub async fn get_recent_sql(db: &PgPool, user_id: i64) -> Result<Vec<RecentBet>,
 									b.stake,
 									b.final_odds,
 									b.final_type,
+									(COUNT(*) >= 3 AND BOOL_AND(
+										bl.bet_type = 'three_way'
+										AND COALESCE(bl.selections->0->>'selection' LIKE '% Draw', FALSE)
+									)) AS is_all_draw_bet,
 									b.status,
 									b.freebet,
 									MAX(bl.event_date) AS event_date

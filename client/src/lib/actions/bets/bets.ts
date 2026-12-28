@@ -349,7 +349,11 @@ export const updateBet = async (
   id: number,
   data: UpdateBetData,
 ): Promise<ApiResponse<Bet>> => {
-  return modifyBet(id, data);
+  const result = await modifyBet(id, data);
+
+  if (result.success) revalidatePath("/tips");
+
+  return result;
 };
 
 function parseModifyBetLegs(rawLegs: FormDataEntryValue | null): {
@@ -538,6 +542,7 @@ export const removeBet = async (id: number) => {
   if (result.success) {
     revalidatePath("/bets");
     revalidatePath(`/bets/${id}`);
+    revalidatePath("/tips");
   }
 
   return result;

@@ -205,7 +205,19 @@ type PerformanceBet = {
   finalOdds: number | string;
   finalType: FinalType;
   status: BetStatus;
+  isAllDrawBet?: boolean;
 };
+
+export const isAllDrawBet = (
+  legs: Pick<BetLeg, "betType" | "selections">[],
+): boolean =>
+  legs.length >= 3 &&
+  legs.every(
+    (leg) =>
+      leg.betType === "three_way" &&
+      leg.selections.length === 1 &&
+      leg.selections[0].selection.endsWith(" Draw"),
+  );
 
 export const calculatePerformance = (bets: PerformanceBet[]) => {
   const settled = bets.filter((bet) => bet.status !== "pending");
@@ -227,7 +239,7 @@ export const calculatePerformance = (bets: PerformanceBet[]) => {
   );
 
   const oddsBets = bets.filter(
-    (bet) => bet.finalType !== "multiple_correct_scores",
+    (bet) => bet.finalType !== "multiple_correct_scores" && !bet.isAllDrawBet,
   );
   const totalOdds = oddsBets.reduce(
     (sum, bet) => sum + Number(bet.finalOdds),

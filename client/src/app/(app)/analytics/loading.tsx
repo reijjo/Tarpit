@@ -1,11 +1,5 @@
-import styles from "./loading.module.css";
-
-import Loading from "@/components/ui/loading/Loading";
+import FullPageLoading from "@/components/ui/fallbacks/loading/FullpageLoading";
 
 export default function AppLoading() {
-  return (
-    <main className={styles.page}>
-      <Loading text="Loading different charts etc..." />
-    </main>
-  );
+  return <FullPageLoading text="Loading a ton of different charts..." />;
 }

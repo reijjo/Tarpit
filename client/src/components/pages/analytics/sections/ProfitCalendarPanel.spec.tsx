@@ -20,6 +20,7 @@ const makeBet = (
   stake,
   finalOdds: 2,
   finalType: "single",
+  isAllDrawBet: false,
   status,
   profit: status === "won" ? stake : -stake,
   legs: [],

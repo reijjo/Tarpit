@@ -2,13 +2,18 @@ import { describe, expect, test } from "bun:test";
 
 import type { RecentBet } from "@/lib/types/dashboard";
 
-import { calculatePerformance, calculateProfitHistory } from "./parsers";
+import {
+  calculatePerformance,
+  calculateProfitHistory,
+  isAllDrawBet,
+} from "./parsers";
 
 const bet = (overrides: Partial<RecentBet>): RecentBet => ({
   id: 1,
   stake: "10",
   finalOdds: "2",
   finalType: "single",
+  isAllDrawBet: false,
   status: "won",
   freebet: false,
   eventDate: "2026-01-01",
@@ -16,6 +21,31 @@ const bet = (overrides: Partial<RecentBet>): RecentBet => ({
 });
 
 describe("dashboard calculations", () => {
+  test("identifies three or more draw selections", () => {
+    const draw = {
+      betType: "three_way" as const,
+      selections: [{ id: "1", selection: "Home/Away Draw", result: null }],
+    };
+    const home = {
+      betType: "three_way" as const,
+      selections: [{ id: "2", selection: "Home", result: null }],
+    };
+    expect(isAllDrawBet([draw, draw])).toBe(false);
+    expect(isAllDrawBet([draw, draw, draw])).toBe(true);
+    expect(isAllDrawBet([draw, draw, home])).toBe(false);
+  });
+
+  test("excludes all-draw bets only from average odds", () => {
+    const stats = calculatePerformance([
+      bet({ finalOdds: "2" }),
+      bet({ finalOdds: "20", isAllDrawBet: true, status: "lost" }),
+    ]);
+    expect(stats.averageOdds).toBe(2);
+    expect(stats.totalBets).toBe(2);
+    expect(stats.totalStake).toBe(20);
+    expect(stats.profit).toBe(0);
+  });
+
   test("calculates performance from settled results and counts pending bets", () => {
     const stats = calculatePerformance([
       bet({ status: "won" }),

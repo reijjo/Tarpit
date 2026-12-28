@@ -71,12 +71,13 @@ test("return is unavailable without settled stake", async () => {
   }
 });
 
-test("recent performance excludes multi-scores from average odds", () => {
+test("recent performance excludes multi-scores and all-draw bets from average odds", () => {
   const bet: RecentBet = {
     id: 1,
     stake: "10",
     finalOdds: "2",
     finalType: "single",
+    isAllDrawBet: false,
     status: "won",
     freebet: false,
     eventDate: new Date().toLocaleDateString("sv-SE"),
@@ -91,6 +92,7 @@ test("recent performance excludes multi-scores from average odds", () => {
           finalType: "multiple_correct_scores",
           finalOdds: "10",
         },
+        { ...bet, id: 3, finalOdds: "20", isAllDrawBet: true },
       ]}
     />,
   );
@@ -98,7 +100,9 @@ test("recent performance excludes multi-scores from average odds", () => {
     screen.getByText("Average odds").parentElement?.parentElement?.textContent,
   ).toContain("2.00");
   fireEvent.click(screen.getByRole("button", { name: "About average odds" }));
-  expect(screen.getByText("Excluding multi-scores")).toBeTruthy();
+  expect(
+    screen.getByText("Excluding multi-scores and 3+ all-draw bets"),
+  ).toBeTruthy();
 });
 
 test("profit history switches between chart types", () => {

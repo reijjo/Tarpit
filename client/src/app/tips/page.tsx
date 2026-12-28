@@ -3,7 +3,7 @@ import styles from "./page.module.css";
 import { Suspense } from "react";
 
 import TipsList from "@/components/pages/tips/TipsList";
-import Loading from "@/components/ui/loading/Loading";
+import Loading from "@/components/ui/fallbacks/loading/Loading";
 
 export default async function Tips() {
   return (

@@ -91,7 +91,7 @@ export default function RecentPerformance({ bets }: RecentPerformanceProps) {
               </button>
               {showOddsInfo && (
                 <div className={styles.info_popover}>
-                  Excluding multi-scores
+                  Excluding multi-scores and 3+ all-draw bets
                 </div>
               )}
             </div>

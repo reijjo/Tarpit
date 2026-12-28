@@ -9,7 +9,7 @@ import Latest from "@/components/pages/dashboard/Latest/Latest";
 import RecentBets from "@/components/pages/dashboard/RecentBets/RecentBets";
 import SummaryCards from "@/components/pages/dashboard/SummaryCards";
 import WinCard from "@/components/pages/dashboard/WinCard/WinCard";
-import Loading from "@/components/ui/loading/Loading";
+import Loading from "@/components/ui/fallbacks/loading/Loading";
 import { getCurrentUser } from "@/lib/services/auth";
 
 export default async function Dashboard() {
