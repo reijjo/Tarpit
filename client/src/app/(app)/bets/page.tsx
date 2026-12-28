@@ -7,7 +7,7 @@ import BetsHeader from "@/components/pages/bets/BetsHeader";
 import { getCurrentUser } from "@/lib/services/auth";
 import { getBetsPageData } from "@/lib/services/bets";
 import { unwrap } from "@/lib/utils/api";
-import { calculateProfit } from "@/lib/utils/parsers";
+import { calculateProfit, formatStake } from "@/lib/utils/parsers";
 
 export default async function Bets() {
   const user = await getCurrentUser();
@@ -65,7 +65,7 @@ export default async function Bets() {
                         ? eventDate.split("-").reverse().join("/")
                         : ""}
                     </p>
-                    <p>Total {totalStaked}u</p>
+                    <p>Total {formatStake(totalStaked)}</p>
                     <p>
                       {profit > 0 ? "+" : ""}
                       {profit.toFixed(2)}u

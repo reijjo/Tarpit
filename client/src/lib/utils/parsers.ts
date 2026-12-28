@@ -290,3 +290,12 @@ export const calculateProfitHistory = (bets: RecentBet[]) => {
       };
     });
 };
+
+export const formatStake = (value: number | string): string => {
+  const num = Number(value);
+  if (!Number.isFinite(num)) return "0u";
+
+  const fixed = num.toFixed(2).replace(/\.?0+$/, "");
+  const formatted = fixed.replace(/^(-?)0\./, "$1.");
+  return `${formatted === "-0" ? "0" : formatted}u`;
+};

@@ -59,19 +59,16 @@ pub async fn is_username_registered(db: &PgPool, username: &str) -> Result<(), A
 pub async fn hash_password(password: &str) -> Result<String, AppError> {
     let password = password.to_owned();
 
-    tokio::task::spawn_blocking(move || {
-        Argon2::default()
-            .hash_password(password.as_bytes())
-            .map(|hash| hash.to_string())
-    })
-    .await
-    .map_err(|error| {
-        tracing::error!("Password hashing task failed: {error}");
-        AppError::Internal(ErrorDetails {
-            error: "PASSWORD_HASH_FAILED".to_string(),
-            message: Some("Unable to process registration.".to_string()),
-        })
-    })?
+    crate::utils::password::run_argon2(
+        move || {
+            Argon2::default()
+                .hash_password(password.as_bytes())
+                .map(|hash| hash.to_string())
+        },
+        "PASSWORD_HASH_FAILED",
+        "Unable to process registration.",
+    )
+    .await?
     .map_err(|error| {
         tracing::error!("Password hashing failed: {error}");
         AppError::Internal(ErrorDetails {

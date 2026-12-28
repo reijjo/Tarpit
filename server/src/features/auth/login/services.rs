@@ -48,18 +48,15 @@ pub async fn verify_password(password: &str, hashed_password: &str) -> Result<bo
     let password = password.to_owned();
     let hashed_password = hashed_password.to_owned();
 
-    let result = tokio::task::spawn_blocking(move || {
-        let parsed_hash = PasswordHash::new(&hashed_password)?;
-        Argon2::default().verify_password(password.as_bytes(), &parsed_hash)
-    })
-    .await
-    .map_err(|error| {
-        tracing::error!("Password verification task failed: {error}");
-        AppError::Internal(ErrorDetails {
-            error: "PASSWORD_VERIFY_FAILED".to_string(),
-            message: Some("Unable to process login.".to_string()),
-        })
-    })?;
+    let result = crate::utils::password::run_argon2(
+        move || {
+            let parsed_hash = PasswordHash::new(&hashed_password)?;
+            Argon2::default().verify_password(password.as_bytes(), &parsed_hash)
+        },
+        "PASSWORD_VERIFY_FAILED",
+        "Unable to process login.",
+    )
+    .await?;
 
     match result {
         Ok(()) => Ok(true),

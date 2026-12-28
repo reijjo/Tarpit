@@ -12,7 +12,7 @@ import DivergingBarChart, {
 } from "@/components/charts/DivergingBarChart";
 import MultiLineChart from "@/components/charts/MultiLineChart";
 import Select from "@/components/ui/inputs/Select";
-import type { FinalType } from "@/lib/types/bets";
+import type { BetOption, FinalType } from "@/lib/types/bets";
 import {
   ANALYTICS_RANGES,
   type AnalyticsBet,
@@ -23,6 +23,7 @@ import {
   formatUnits,
   getCategories,
   getDateRange,
+  getTipperOptions,
 } from "@/lib/utils/analytics";
 import { FINAL_TYPE_OPTIONS } from "@/lib/utils/bet-options";
 
@@ -31,15 +32,22 @@ import { toggleSelection } from "../toggleSelection";
 
 export default function FilteredProfitPanel({
   bets,
+  tippers = [],
 }: {
   bets: AnalyticsBet[];
+  tippers?: BetOption[];
 }) {
   const [range, setRange] = useState<AnalyticsRange>("all");
   const [types, setTypes] = useState<FinalType[]>([]);
   const [selectedCategories, setSelectedCategories] = useState<string[]>([]);
+  const [selectedTippers, setSelectedTippers] = useState<(number | null)[]>([]);
   const [view, setView] = useState<ChartView>("line");
 
   const categories = useMemo(() => getCategories(bets), [bets]);
+  const tipperOptions = useMemo(
+    () => getTipperOptions(bets, tippers),
+    [bets, tippers],
+  );
   const bounds = useMemo(() => getDateRange(bets, range), [bets, range]);
   const activeCategories = selectedCategories.length
     ? selectedCategories
@@ -53,9 +61,11 @@ export default function FilteredProfitPanel({
           bet.date <= bounds.end &&
           (types.length === 0 || types.includes(bet.finalType)) &&
           (selectedCategories.length === 0 ||
-            selectedCategories.includes(bet.category)),
+            selectedCategories.includes(bet.category)) &&
+          (selectedTippers.length === 0 ||
+            selectedTippers.includes(bet.tipperId)),
       ),
-    [bets, bounds, types, selectedCategories],
+    [bets, bounds, types, selectedCategories, selectedTippers],
   );
   const data =
     bounds && filtered.length
@@ -103,6 +113,7 @@ export default function FilteredProfitPanel({
             setRange("all");
             setTypes([]);
             setSelectedCategories([]);
+            setSelectedTippers([]);
           }}
         >
           Reset
@@ -164,6 +175,37 @@ export default function FilteredProfitPanel({
               }
             >
               {category}
+            </button>
+          ))}
+        </div>
+      )}
+      {tipperOptions.length > 0 && (
+        <div
+          className={filterStyles.choices}
+          role="group"
+          aria-label="Filtered chart tippers"
+        >
+          <button
+            type="button"
+            className={sharedStyles.chip}
+            aria-pressed={selectedTippers.length === 0}
+            onClick={() => setSelectedTippers([])}
+          >
+            All tippers
+          </button>
+          {tipperOptions.map(({ id, label }) => (
+            <button
+              key={id ?? "none"}
+              type="button"
+              className={sharedStyles.chip}
+              aria-pressed={selectedTippers.includes(id)}
+              onClick={() =>
+                setSelectedTippers((prev) =>
+                  toggleSelection(prev, id, tipperOptions.length),
+                )
+              }
+            >
+              {label}
             </button>
           ))}
         </div>

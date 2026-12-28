@@ -4,6 +4,7 @@ import styles from "./SummaryCards.module.css";
 import { ChartNoAxesCombined, Coins, List, Percent } from "lucide-react";
 
 import { getSummary } from "@/lib/services/dashboard";
+import { formatStake } from "@/lib/utils/parsers";
 
 export default async function SummaryCards() {
   const response = await getSummary();
@@ -38,7 +39,9 @@ export default async function SummaryCards() {
         <div className={styles.card_info}>
           <Coins size={34} />
           <div className={styles.card_details}>
-            <p className={`${styles.card_number} font-nums`}>{stake}u</p>
+            <p className={`${styles.card_number} font-nums`}>
+              {formatStake(stake)}
+            </p>
             <p className={styles.card_what}>Settled stake</p>
           </div>
         </div>

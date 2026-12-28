@@ -120,6 +120,35 @@ export const getCategories = (bets: AnalyticsBet[]): string[] => {
   return unique;
 };
 
+export type TipperFilterOption = {
+  id: number | null;
+  label: string;
+};
+
+// Returns sorted tipper filter options present in settled bets.
+// Appends "No tipper" when bets without a tipper exist alongside named ones.
+export const getTipperOptions = (
+  bets: AnalyticsBet[],
+  tippers: BetOption[],
+): TipperFilterOption[] => {
+  const names = new Map(tippers.map((t) => [t.id, t.name]));
+  const ids = new Set(bets.map((b) => b.tipperId));
+
+  const options: TipperFilterOption[] = [...ids]
+    .filter((id): id is number => id !== null)
+    .map((id) => ({
+      id,
+      label: names.get(id) ?? "Unknown tipper",
+    }))
+    .sort((a, b) => a.label.localeCompare(b.label));
+
+  if (options.length === 0) return [];
+  if (ids.has(null)) {
+    options.push({ id: null, label: "No tipper" });
+  }
+  return options;
+};
+
 const addDays = (isoDate: string, days: number): string => {
   const [y, m, d] = isoDate.split("-").map(Number);
   return new Date(Date.UTC(y, m - 1, d + days)).toISOString().slice(0, 10);

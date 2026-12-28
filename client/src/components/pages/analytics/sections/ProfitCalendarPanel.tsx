@@ -11,6 +11,7 @@ import {
   type CalendarTone,
   buildProfitCalendar,
 } from "@/lib/utils/analytics-calendar";
+import { formatStake } from "@/lib/utils/parsers";
 
 type ActiveDay = {
   day: CalendarDay;
@@ -206,7 +207,7 @@ export default function ProfitCalendarPanel({
           <div><span>Profit</span><span>{formatUnits(Number((activeStats?.profit ?? 0).toFixed(2)))}</span></div>
           <div><span>Settled bets</span><span>{activeStats?.totalBets ?? 0}</span></div>
           <div><span>Win/loss</span><span>{activeStats?.won ?? 0}–{activeStats?.lost ?? 0}</span></div>
-          <div><span>Total staked</span><span>{(activeStats?.totalStake ?? 0).toFixed(2)}u</span></div>
+          <div><span>Total staked</span><span>{formatStake(activeStats?.totalStake ?? 0)}</span></div>
           <div><span>ROI</span><span>{activeStats?.roi == null ? "—" : `${activeStats.roi.toFixed(1)}%`}</span></div>
         </div>,
         document.body,

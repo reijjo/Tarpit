@@ -45,7 +45,7 @@ test("offers the current year and bet years, and shows daily performance on tap"
   expect(within(tooltip).getByText("+1.00u")).toBeTruthy();
   expect(within(tooltip).getByText("2")).toBeTruthy();
   expect(within(tooltip).getByText("1–1")).toBeTruthy();
-  expect(within(tooltip).getByText("3.00u")).toBeTruthy();
+  expect(within(tooltip).getByText("3u")).toBeTruthy();
   expect(within(tooltip).getByText("33.3%")).toBeTruthy();
 
   fireEvent.click(day);

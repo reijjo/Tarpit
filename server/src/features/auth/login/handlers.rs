@@ -6,10 +6,8 @@ use axum::{
 use tower_sessions::Session;
 
 use crate::{
-    errors::{AppError, ErrorDetails},
-    features::auth::login::services::{
-        authenticate_and_create_session, get_login_user, verify_password,
-    },
+    errors::AppError,
+    features::auth::login::services::authenticate_and_create_session,
     state::AppState,
     types::{api_response::ApiResponse, user::User},
     utils::{json::parse_json, validation::validate_payload},
@@ -27,22 +25,7 @@ pub async fn login_handler(
 
     validate_payload(&payload, "Invalid credentials.")?;
 
-    // Check if user exists
-    let login_user = get_login_user(&state.db, &payload.login).await?;
-
-    // Check if password is ok
-    let valid_password = verify_password(&payload.password, &login_user.password_hash).await?;
-
-    if !valid_password {
-        return Err(AppError::Unauthorized(ErrorDetails {
-            error: "INVALID_CREDENTIALS".to_string(),
-            message: Some("Wrong password mate.".to_string()),
-        }));
-    }
-
-    // Check if user is verified (COMING LATER AFTER EMAIL VERIFICATION)
-
-    // Create session
+    // Authenticate (verify password once) and create session
     let user =
         authenticate_and_create_session(&state.db, &session, &payload.login, &payload.password)
             .await?;

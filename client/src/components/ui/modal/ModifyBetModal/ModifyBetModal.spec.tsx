@@ -12,7 +12,7 @@ const modifyBetFormMock = mock(async () => ({
   success: true,
 }));
 
-const betActions = await import("@/lib/actions/bets/bets");
+const betActions = await import("@/lib/actions/bets/modify-bet");
 const { default: ModifyBetModal } = await import("./ModifyBetModal");
 
 afterEach(() => {
