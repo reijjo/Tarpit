@@ -21,6 +21,7 @@ import { FINAL_TYPE_LABELS, getOptionName } from "@/lib/utils/bet-options";
 import Checkbox from "../../inputs/Checkbox";
 import Datalist from "../../inputs/Datalist";
 import PrefixSuffixInput from "../../inputs/PrefixSuffixInput";
+import TextInput from "../../inputs/TextInput";
 import ModifyBetFooter from "./ModifyBetFooter";
 import ModifyBetLegItem from "./ModifyBetLegItem";
 
@@ -46,7 +47,7 @@ function formatChangeLabel(entry: string): string {
   }
 
   const arrowMatch = trimmed.match(
-    /^(stake|bookmaker|tipper|category|bet type|home team|away team|date|odds|livebet|selection|pick of the day)\s+(.+?)\s*(->|→)\s*(.+)$/i,
+    /^(stake|bookmaker|tipper|notes|category|bet type|home team|away team|date|odds|livebet|selection|pick of the day)\s+(.+?)\s*(->|→)\s*(.+)$/i,
   );
   if (arrowMatch) {
     const [, rawLabel, previousValue, arrow, nextValue] = arrowMatch;
@@ -76,11 +77,13 @@ export default function ModifyBetModal({
     bet.bookmakerId,
   );
   const initialTipper = getOptionName(betOptions.tippers, bet.tipperId);
+  const initialNotes = bet.notes ?? "";
   const initialLegs = buildInitialModifyBetLegs(bet, betOptions);
 
   const [stake, setStake] = useState(String(bet.stake));
   const [bookmaker, setBookmaker] = useState(initialBookmaker);
   const [tipper, setTipper] = useState(initialTipper);
+  const [notes, setNotes] = useState(initialNotes);
   const [isPickOfDay, setIsPickOfDay] = useState(bet.isPickOfDay);
   const [legs, setLegs] = useState<ModifyBetLegValues[]>(initialLegs);
 
@@ -88,11 +91,13 @@ export default function ModifyBetModal({
     initialStake: bet.stake,
     initialBookmaker,
     initialTipper,
+    initialNotes,
     initialIsPickOfDay: bet.isPickOfDay,
     initialLegs,
     stake,
     bookmaker,
     tipper,
+    notes,
     isPickOfDay,
     legs,
   });
@@ -198,6 +203,18 @@ export default function ModifyBetModal({
           inputError={state.errors.tipper}
           autoComplete="off"
         />
+        <div className={styles.notes_field}>
+          <TextInput
+            inputSize="sm"
+            label="Notes"
+            name="notes"
+            placeholder="Optional notes about the bet"
+            value={notes}
+            onChange={(e) => setNotes(e.target.value)}
+            inputError={state.errors.notes}
+            autoComplete="off"
+          />
+        </div>
       </div>
 
       <hr />
