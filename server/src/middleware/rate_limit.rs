@@ -17,7 +17,16 @@ use crate::{
 
 use std::{sync::Arc, time::Duration};
 
+fn is_rate_limit_disabled() -> bool {
+    std::env::var("APP_ENV").as_deref() == Ok("test")
+        && std::env::var("DISABLE_RATE_LIMIT").as_deref() == Ok("true")
+}
+
 pub fn rate_limit(router: Router<AppState>, seconds: u64, burst: u32) -> Router<AppState> {
+    if is_rate_limit_disabled() {
+        return router;
+    }
+
     let config = GovernorConfigBuilder::default()
         .per_second(seconds)
         .burst_size(burst)
@@ -34,6 +43,10 @@ pub fn user_rate_limit(
     milliseconds: u64,
     burst: u32,
 ) -> Router<AppState> {
+    if is_rate_limit_disabled() {
+        return router;
+    }
+
     let config = GovernorConfigBuilder::default()
         .key_extractor(UserIdExtractor)
         .per_millisecond(milliseconds)

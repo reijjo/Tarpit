@@ -44,12 +44,16 @@ test.describe("Register page", () => {
     });
 
     test("shows errors for invalid registration details", async ({ page }) => {
-      await submitRegistration(page, {
-        email: "invalid-email",
-        username: "bad username",
-        password: "short",
-        passwordConfirm: "different",
-      });
+      await submitRegistration(
+        page,
+        {
+          email: "invalid-email",
+          username: "bad username",
+          password: "short",
+          passwordConfirm: "different",
+        },
+        { noValidate: true },
+      );
 
       await expect(
         page.getByText("Invalid email.", { exact: true }),
