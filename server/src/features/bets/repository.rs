@@ -392,3 +392,10 @@ pub async fn delete_bet(db: &PgPool, user_id: i64, bet_id: i64) -> Result<bool, 
 
     Ok(result.rows_affected() > 0)
 }
+
+// -----------
+// TESTS
+// -----------
+#[cfg(test)]
+#[path = "tests/repository.rs"]
+mod tests;

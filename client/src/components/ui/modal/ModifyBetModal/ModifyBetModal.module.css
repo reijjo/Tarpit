@@ -38,6 +38,10 @@
   gap: 1rem;
 }
 
+.notes_field {
+  grid-column: 1 / -1;
+}
+
 .modify_bet .modal_status {
   width: 100%;
   cursor: pointer;

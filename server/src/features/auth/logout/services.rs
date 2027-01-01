@@ -11,3 +11,10 @@ pub async fn logout(session: &Session) -> Result<(), AppError> {
         })
     })
 }
+
+// -----------
+// TESTS
+// -----------
+#[cfg(test)]
+#[path = "tests/services.rs"]
+mod tests;

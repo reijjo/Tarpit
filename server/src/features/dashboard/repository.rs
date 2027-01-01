@@ -75,3 +75,10 @@ pub async fn get_recent_sql(db: &PgPool, user_id: i64) -> Result<Vec<RecentBet>,
 
     Ok(recent)
 }
+
+// -----------
+// TESTS
+// -----------
+#[cfg(test)]
+#[path = "tests/repository.rs"]
+mod tests;

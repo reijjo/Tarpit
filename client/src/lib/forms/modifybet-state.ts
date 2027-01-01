@@ -157,11 +157,13 @@ export function getModifyBetChanges(params: {
   initialStake: number;
   initialBookmaker: string;
   initialTipper: string;
+  initialNotes: string;
   initialIsPickOfDay: boolean;
   initialLegs: ModifyBetLegValues[];
   stake: string;
   bookmaker: string;
   tipper: string;
+  notes: string;
   isPickOfDay: boolean;
   legs: ModifyBetLegValues[];
 }): ModifyBetChanges {
@@ -190,6 +192,14 @@ export function getModifyBetChanges(params: {
   if (nextTipper !== prevTipper) {
     betChanges.push(
       `tipper ${prevTipper || "(none)"} → ${nextTipper || "(none)"}`,
+    );
+  }
+
+  const nextNotes = params.notes.trim();
+  const prevNotes = params.initialNotes.trim();
+  if (nextNotes !== prevNotes) {
+    betChanges.push(
+      `notes ${prevNotes || "(none)"} → ${nextNotes || "(none)"}`,
     );
   }
 

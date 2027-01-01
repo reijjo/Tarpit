@@ -187,3 +187,45 @@ test("boss can toggle pick of the day checkbox and updates hidden input and Chan
   expect(hiddenInput.value).toBe("true");
   expect(screen.getByText("Pick of the day: no → yes")).toBeTruthy();
 });
+
+test("edits notes, updates Changes summary, and submits notes in FormData", async () => {
+  modifyBetFormMock.mockClear();
+  spyOn(betActions, "modifyBetForm").mockImplementation(modifyBetFormMock);
+
+  render(
+    <ModifyBetModal
+      bet={{ ...baseBet, notes: "Initial note" }}
+      betOptions={betOptions}
+      status="pending"
+      onStatusChange={() => {}}
+      onClose={() => {}}
+      isBoss={false}
+    />,
+  );
+
+  const notesInput = screen.getByLabelText("Notes") as HTMLInputElement;
+  expect(notesInput.value).toBe("Initial note");
+  expect(screen.queryByText("Changes:")).toBeNull();
+
+  fireEvent.change(notesInput, { target: { value: "Updated note" } });
+  expect(screen.getByText("Changes:")).toBeTruthy();
+  expect(screen.getByText("Notes: Initial note → Updated note")).toBeTruthy();
+
+  fireEvent.change(notesInput, { target: { value: "Initial note" } });
+  expect(screen.queryByText("Changes:")).toBeNull();
+
+  fireEvent.change(notesInput, { target: { value: "" } });
+  expect(screen.getByText("Notes: Initial note → (none)")).toBeTruthy();
+
+  fireEvent.submit(
+    screen.getByRole("button", { name: "Save Changes" }).closest("form")!,
+  );
+
+  await waitFor(() => {
+    expect(modifyBetFormMock).toHaveBeenCalledTimes(1);
+  });
+  const submittedFormData = (
+    modifyBetFormMock.mock.calls[0] as unknown as [unknown, FormData]
+  )[1];
+  expect(submittedFormData.get("notes")).toBe("");
+});
