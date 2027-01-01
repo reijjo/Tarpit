@@ -16,16 +16,19 @@ const defaultRegistration = {
 export async function submitRegistration(
   page: Page,
   overrides: Partial<typeof defaultRegistration> = {},
+  options: { noValidate?: boolean } = {},
 ) {
   const values = { ...defaultRegistration, ...overrides };
   await page.goto("/register");
-  await page.locator("form").evaluate((form: HTMLFormElement) => {
-    form.noValidate = true;
-  });
   await page.getByLabel("email").fill(values.email);
   await page.getByLabel("username").fill(values.username);
   await page.getByLabel("password", { exact: true }).fill(values.password);
   await page.getByLabel("Confirm password").fill(values.passwordConfirm);
+  if (options.noValidate) {
+    await page.locator("form").evaluate((form: HTMLFormElement) => {
+      form.noValidate = true;
+    });
+  }
   await page.getByRole("button", { name: "Create account" }).click();
 }
 

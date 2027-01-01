@@ -16,6 +16,7 @@ pub enum AppError {
     Forbidden(ErrorDetails),          // 403
     NotFound(ErrorDetails),           // 404
     Conflict(ErrorDetails),           // 409
+    TooManyRequests(ErrorDetails),    // 429
     Internal(ErrorDetails),           // 500
     ServiceUnavailable(ErrorDetails), // 503
 }
@@ -30,6 +31,7 @@ impl IntoResponse for AppError {
             Self::Conflict(details) => (StatusCode::CONFLICT, details),
             Self::Unauthorized(details) => (StatusCode::UNAUTHORIZED, details),
             Self::Forbidden(details) => (StatusCode::FORBIDDEN, details),
+            Self::TooManyRequests(details) => (StatusCode::TOO_MANY_REQUESTS, details),
         };
 
         (

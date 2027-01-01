@@ -91,6 +91,7 @@ export default defineConfig({
       url: "http://127.0.0.1:3101/ready",
       env: {
         APP_ENV: "test",
+        DISABLE_RATE_LIMIT: "true",
         HOST: "127.0.0.1",
         PORT: "3101",
         FRONTEND_URL: "http://localhost:3100",
