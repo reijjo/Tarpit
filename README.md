@@ -110,10 +110,55 @@ docker compose down
 
 Database data persists in the Docker volume.
 
+## Testing
+
+### Frontend unit tests
+
+Run the frontend unit tests from `client/`:
+
+```bash
+bun run test
+```
+
+### Test database
+
+The backend and end-to-end tests use a separate PostgreSQL database. Start it from `server/`:
+
+```bash
+docker compose up -d postgres-test
+```
+
+Set `TEST_DATABASE_URL` in both `server/.env` and `client/.env` to the test database URL. The Compose test database uses the `tarpit` user, the `POSTGRES_PASSWORD` from `server/.env`, database `tarpit_test`, and port `5433`. If `TEST_DATABASE_URL` is also set in `client/.env.local`, make sure it matches: Playwright loads Next.js environment files, while the migration script reads `client/.env`.
+
+### Backend tests
+
+Export the same URL in your shell and run the test migrations and backend tests from `server/`:
+
+```bash
+export TEST_DATABASE_URL='postgres://tarpit:<password>@127.0.0.1:5433/tarpit_test'
+sqlx migrate run --database-url "$TEST_DATABASE_URL"
+cargo test
+```
+
+Replace `<password>` with the configured PostgreSQL password.
+
+### End-to-end tests
+
+Install Chromium once and run the suite from `client/`:
+
+```bash
+bunx playwright install chromium
+bun run test:e2e
+```
+
+The end-to-end command runs migrations and starts both application servers. Tests clear user data in the test database; do not point them at a database containing data you need.
+
+Other checks run in CI are `bun run lint` and `bun run build` in `client/`, and `cargo fmt --check` and `cargo clippy -- -D warnings` in `server/`.
+
 ## Features
 
 - [x] Backend health and readiness checks
-- [ ] User registration and authentication
+- [x] User registration and authentication
 - [ ] Email verification
 - [ ] Add, edit and delete bets
 - [ ] Betting history and performance tracking

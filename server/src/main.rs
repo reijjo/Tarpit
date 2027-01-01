@@ -8,7 +8,7 @@ mod state;
 mod types;
 pub mod utils;
 
-use std::time::Duration;
+use std::{net::SocketAddr, time::Duration};
 
 use time::Duration as SessionDuration;
 use tokio::{net::TcpListener, signal, task::AbortHandle};
@@ -56,9 +56,14 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     let listener = TcpListener::bind(config.address()).await?;
     tracing::info!("Server running on http://{}", listener.local_addr()?);
 
-    axum::serve(listener, create_app(pool, session_layer))
-        .with_graceful_shutdown(shutdown_signal(deletion_task.abort_handle()))
-        .await?;
+    let app = create_app(pool, session_layer);
+
+    axum::serve(
+        listener,
+        app.into_make_service_with_connect_info::<SocketAddr>(),
+    )
+    .with_graceful_shutdown(shutdown_signal(deletion_task.abort_handle()))
+    .await?;
 
     Ok(())
 }
